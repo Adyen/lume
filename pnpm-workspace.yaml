@@ -1,11 +1,11 @@
 packages:
-  - 'packages/*'
+  - "packages/*"
 
 overrides:
-  '@babel/helpers': 7.26.10
-  '@babel/plugin-transform-modules-systemjs': 7.29.4
-  '@babel/runtime': 7.26.10
-  '@testing-library/vue>@testing-library/dom': 10.4.1
+  "@babel/helpers": 7.26.10
+  "@babel/plugin-transform-modules-systemjs": 7.29.4
+  "@babel/runtime": 7.26.10
+  "@testing-library/vue>@testing-library/dom": 10.4.1
   basic-ftp: 5.2.2
   body-parser: 1.20.9
   brace-expansion: 5.0.7
@@ -56,13 +56,13 @@ overrides:
   yaml: 2.8.3
 
 trustPolicyExclude:
-  - 'detect-port@1.6.1'
+  - "detect-port@1.6.1"
 
 allowBuilds:
-  '@parcel/watcher': false
+  "@parcel/watcher": false
   esbuild: true
 
 packageExtensions:
   vue-template-compiler@2.7.15:
     peerDependencies:
-      vue: '*'
+      vue: "*"
