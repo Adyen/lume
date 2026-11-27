@@ -32,14 +32,14 @@ export default meta;
 type Story = StoryObj<typeof LumeAxis>;
 
 export const xAxis: Story = {
-    name: 'X Axis (band scale)',
-    render: ({ args }) => ({
-        components: { LumeAxis },
-        setup() {
-            const computedContainerSize = computed(() => ({
-                width: args.width,
-                height: args.height,
-            }));
+  name: 'X Axis (band scale)',
+  render: (args) => ({
+    components: { LumeAxis },
+    setup() {
+      const computedContainerSize = computed(() => ({
+        width: args.width,
+        height: args.height,
+      }));
 
             const computedScale = computed(() =>
                 args.scale.range(args.type === 'x' ? [0, args.width] : [args.height - 28, 0])
@@ -65,14 +65,14 @@ export const xAxis: Story = {
 };
 
 export const yAxis: Story = {
-    name: 'Y Axis (linear scale)',
-    render: ({ args }) => ({
-        components: { LumeAxis },
-        setup() {
-            const computedContainerSize = computed(() => ({
-                width: args.width,
-                height: args.height,
-            }));
+  name: 'Y Axis (linear scale)',
+  render: (args) => ({
+    components: { LumeAxis },
+    setup() {
+      const computedContainerSize = computed(() => ({
+        width: args.width,
+        height: args.height,
+      }));
 
             const computedScale = computed(() =>
                 args.scale.range(args.type === 'x' ? [0, args.width] : [args.height - 28, 0])
@@ -108,14 +108,14 @@ export const yAxisTickAlignStart: Story = {
 };
 
 export const bothAxes: Story = {
-    name: 'Y Axis (linear scale)',
-    render: ({ args }) => ({
-        components: { LumeAxis },
-        setup() {
-            const computedContainerSize = computed(() => ({
-                width: args.width - 28,
-                height: args.height - 32,
-            }));
+  name: 'Both Axes (band + linear)',
+  render: (args) => ({
+    components: { LumeAxis },
+    setup() {
+      const computedContainerSize = computed(() => ({
+        width: args.width - 28,
+        height: args.height - 32,
+      }));
 
             const computedXScale = computed(() => SCALES.band.range([0, args.width - 28]));
 

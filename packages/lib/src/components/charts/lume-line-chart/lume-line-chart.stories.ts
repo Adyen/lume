@@ -46,12 +46,12 @@ export default meta;
 type Story = StoryObj<typeof LumeLineChart>;
 
 export const Basic: Story = {
-    render: ({ args }) => ({
-        components: { LumeLineChart },
-        setup() {
-            return { args, captureAction };
-        },
-        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+  render: (args) => ({
+    components: { LumeLineChart },
+    setup() {
+      return { args, captureAction };
+    },
+    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate} />
 </div>`,
     }),
@@ -62,12 +62,12 @@ export const Basic: Story = {
 };
 
 export const MultipleDatasets: Story = {
-    render: ({ args }) => ({
-        components: { LumeLineChart },
-        setup() {
-            return { args, captureAction };
-        },
-        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+  render: (args) => ({
+    components: { LumeLineChart },
+    setup() {
+      return { args, captureAction };
+    },
+    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate} />
 </div>`,
     }),
@@ -78,12 +78,12 @@ export const MultipleDatasets: Story = {
 };
 
 export const MultipleDatasetsWithEmptyLabels: Story = {
-    render: ({ args }) => ({
-        components: { LumeLineChart },
-        setup() {
-            return { args, captureAction };
-        },
-        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+  render: (args) => ({
+    components: { LumeLineChart },
+    setup() {
+      return { args, captureAction };
+    },
+    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate} />
 </div>`,
     }),
@@ -94,34 +94,37 @@ export const MultipleDatasetsWithEmptyLabels: Story = {
 };
 
 export const MultipleDatasetsWithCustomTooltip: Story = {
-    render: ({ args }) => ({
-        components: { LumeLineChart, LumeTooltip, LumeTooltipSummary },
-        setup() {
-            const showSummary = ref(false);
-            const customItemsFunction = (data, hoveredIndex) => {
-                if (hoveredIndex > -1) {
-                    return data.map(item => ({
-                        ...item,
-                        value: item.values[hoveredIndex]?.value ?? 0,
-                    }));
-                }
-                return [];
-            };
-            const computeTotal = (data, hoveredIndex) => {
-                if (hoveredIndex > -1) {
-                    return data.reduce((acc, current) => acc + (current.values[hoveredIndex]?.value ?? 0), 0);
-                }
-                return 0;
-            };
-            return {
-                args,
-                captureAction,
-                showSummary,
-                customItemsFunction,
-                computeTotal,
-            };
-        },
-        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+  render: (args) => ({
+    components: { LumeLineChart, LumeTooltip, LumeTooltipSummary },
+    setup() {
+      const showSummary = ref(false);
+      const customItemsFunction = (data, hoveredIndex) => {
+        if (hoveredIndex > -1) {
+          return data.map((item) => ({
+            ...item,
+            value: item.values[hoveredIndex]?.value ?? 0,
+          }));
+        }
+        return [];
+      };
+      const computeTotal = (data, hoveredIndex) => {
+        if (hoveredIndex > -1) {
+          return data.reduce(
+            (acc, current) => acc + (current.values[hoveredIndex]?.value ?? 0),
+            0
+          );
+        }
+        return 0;
+      };
+      return {
+        args,
+        captureAction,
+        showSummary,
+        customItemsFunction,
+        computeTotal,
+      };
+    },
+    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate}>
       <template #tooltip = "{ opened, data, hoveredIndex, targetElement, handleMouseEnter, handleMouseLeave }">
         <lume-tooltip
@@ -159,26 +162,26 @@ export const MultipleDatasetsWithCustomTooltip: Story = {
 };
 
 export const CustomTooltip: Story = {
-    render: ({ args }) => ({
-        components: { LumeLineChart, LumeTooltip },
-        setup() {
-            const computedColor = computed(() => Colors[args.color]);
-            const customItemsFunction = (data, hoveredIndex) => {
-                if (hoveredIndex > -1) {
-                    const { color, label, values } = data[0];
-                    return [
-                        {
-                            color,
-                            label,
-                            value: `${values[hoveredIndex].value ?? 0} dogs`,
-                        },
-                    ];
-                }
-                return [];
-            };
-            return { args, customItemsFunction, computedColor, captureAction };
-        },
-        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+  render: (args) => ({
+    components: { LumeLineChart, LumeTooltip },
+    setup() {
+      const computedColor = computed(() => Colors[args.color]);
+      const customItemsFunction = (data, hoveredIndex) => {
+        if (hoveredIndex > -1) {
+          const { color, label, values } = data[0];
+          return [
+            {
+              color,
+              label,
+              value: `${values[hoveredIndex].value ?? 0} dogs`,
+            },
+          ];
+        }
+        return [];
+      };
+      return { args, customItemsFunction, computedColor, captureAction };
+    },
+    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate}>
       <template #tooltip="{ opened, data, hoveredIndex, targetElement }">
         <lume-tooltip :opened="opened" :items="customItemsFunction(data, hoveredIndex)" :target-element="targetElement" position="top"/>
@@ -200,12 +203,12 @@ export const CustomTooltip: Story = {
 };
 
 export const Empty: Story = {
-    render: ({ args }) => ({
-        components: { LumeLineChart },
-        setup() {
-            return { args, captureAction };
-        },
-        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+  render: (args) => ({
+    components: { LumeLineChart },
+    setup() {
+      return { args, captureAction };
+    },
+    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate} />
 </div>`,
     }),

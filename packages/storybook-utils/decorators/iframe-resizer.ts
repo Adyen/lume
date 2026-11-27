@@ -102,7 +102,7 @@ function IframeResizer() {
     };
 }
 
-export default () => (Story, context) => {
-    IframeResizer().create();
-    return Story({ ...context });
+export default () => (Story) => {
+  IframeResizer().create();
+  return Story();
 };

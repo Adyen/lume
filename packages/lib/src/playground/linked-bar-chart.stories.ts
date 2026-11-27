@@ -33,16 +33,16 @@ export default {
     },
 };
 
-export const Basic = ({ args }) => {
-    return {
-        components: { LinkedBarChart },
-        setup() {
-            return { args };
-        },
-        template: `
+export const Basic = {
+  render: (args) => ({
+    components: { LinkedBarChart },
+    setup() {
+      return { args };
+    },
+    template: `
     <div style="width: 500px; height: 400px">
       <linked-bar-chart v-bind="args" />
     </div>
     `,
-    };
+  }),
 };

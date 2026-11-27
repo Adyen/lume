@@ -29,13 +29,13 @@ export default {
     },
 };
 
-export const Basic = ({ args }) => {
-    return {
-        components: { LumeChart, EmojiGroup },
-        setup() {
-            return { args };
-        },
-        template: `
+export const Basic = {
+  render: (args) => ({
+    components: { LumeChart, EmojiGroup },
+    setup() {
+      return { args };
+    },
+    template: `
     <div style="width: 600px; height: 300px">
       <lume-chart v-bind="args">
         <template #groups="props">
@@ -44,5 +44,5 @@ export const Basic = ({ args }) => {
       </lume-chart>
     </div>
     `,
-    };
+  }),
 };

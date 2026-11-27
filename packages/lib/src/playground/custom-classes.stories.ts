@@ -27,16 +27,16 @@ export default {
     },
 };
 
-export const Basic = ({ args }) => {
-    return {
-        components: { CustomClasses },
-        setup() {
-            return { args };
-        },
-        template: `
+export const Basic = {
+  render: (args) => ({
+    components: { CustomClasses },
+    setup() {
+      return { args };
+    },
+    template: `
     <div :style="{ width: args.width + 'px', height: args.height + 'px' }">
       <custom-classes v-bind="args" />
     </div>
     `,
-    };
+  }),
 };
