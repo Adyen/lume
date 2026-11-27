@@ -30,11 +30,13 @@ export default meta;
 type Story = StoryObj<typeof LumeLine>;
 
 export const Basic: Story = {
-    render: ({ args }) => ({
-        components: { LumeLine },
-        setup() {
-            const computedColor = computed(() => Colors[args.color]);
-            const pathDefinition = computed(() => `M${args.x1},${args.y1} L${args.x2},${args.y2}`);
+  render: (args) => ({
+    components: { LumeLine },
+    setup() {
+      const computedColor = computed(() => Colors[args.color]);
+      const pathDefinition = computed(
+        () => `M${args.x1},${args.y1} L${args.x2},${args.y2}`
+      );
 
             return { args, computedColor, pathDefinition };
         },

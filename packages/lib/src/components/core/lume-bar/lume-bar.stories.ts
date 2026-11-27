@@ -29,10 +29,12 @@ export default meta;
 type Story = StoryObj<typeof LumeBar>;
 
 export const Basic: Story = {
-    render: ({ args }) => ({
-        components: { LumeBar },
-        setup() {
-            const computedFillClass = computed(() => `lume-fill--` + Colors[args.color]);
+  render: (args) => ({
+    components: { LumeBar },
+    setup() {
+      const computedFillClass = computed(
+        () => `lume-fill--` + Colors[args.color]
+      );
 
             return { args, computedFillClass };
         },

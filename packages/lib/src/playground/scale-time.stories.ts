@@ -17,14 +17,14 @@ export default {
     },
 };
 
-export const Basic = ({ args }) => {
-    return {
-        components: { ScaleTime },
-        setup() {
-            return { args };
-        },
-        template: `
+export const Basic = {
+  render: (args) => ({
+    components: { ScaleTime },
+    setup() {
+      return { args };
+    },
+    template: `
       <scale-time v-bind="args" />
     `,
-    };
+  }),
 };

@@ -27,16 +27,16 @@ export default {
     },
 };
 
-export const Basic = ({ args }) => {
-    return {
-        components: { BarSparkline },
-        setup() {
-            return { args };
-        },
-        template: `
+export const Basic = {
+  render: (args) => ({
+    components: { BarSparkline },
+    setup() {
+      return { args };
+    },
+    template: `
       <div :style="{ height: args.height + 'px' }">
         <bar-sparkline v-bind="args" />
       </div>
     `,
-    };
+  }),
 };
