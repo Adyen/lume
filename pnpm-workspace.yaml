@@ -17,7 +17,7 @@ overrides:
   flatted: 3.4.2
   form-data: 4.0.6
   glob: 11.1.0
-  handlebars: 4.7.9
+  handlebars: 4.7.10
   immutable: 5.1.8
   ip-address: 10.1.1
   js-cookie: 3.0.7
@@ -31,6 +31,7 @@ overrides:
   path-to-regexp: 0.1.13
   picomatch: 2.3.2
   postcss: 8.5.18
+  proxy-addr: 2.0.8
   pug-code-gen: 3.0.3
   pug: 3.0.3
   qs: 6.15.2
