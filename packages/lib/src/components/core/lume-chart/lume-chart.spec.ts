@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import LumeChart from './lume-chart.vue';
+import LumeChartContainer from '../lume-chart-container';
 
 import { data, labels, xScale, yScale } from '@test/unit/mock-data';
 
@@ -132,8 +133,8 @@ describe('lume-chart.vue', () => {
       });
 
       await wrapper
-        .find('[data-j-chart-container=""]')
-        .trigger('resize', { width: 600, height: 600 });
+        .findComponent(LumeChartContainer)
+        .vm.$emit('resize', { width: 600, height: 600 });
 
       expect(wrapper.emitted()).toHaveProperty('resize');
       expect(wrapper.emitted().resize).toHaveLength(1);
