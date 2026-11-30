@@ -24,7 +24,8 @@
     "build:vite": "vite build",
     "build:types": "vue-tsc -p ./tsconfig.d.json",
     "pack": "pnpm pack --pack-destination ../../",
-    "storybook": "sb dev -p 9002 -c .storybook"
+    "storybook": "sb dev -p 9002 -c .storybook",
+    "test": "vitest run --config=vitest.config.ts --coverage"
   },
   "dependencies": {
     "@popperjs/core": "2.11.8",
@@ -43,9 +44,17 @@
     "@storybook/theming": "7.6.21",
     "@storybook/vue": "7.6.21",
     "@storybook/vue-vite": "7.6.21",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/user-event": "14.6.7",
+    "@testing-library/vue": "5.9.0",
     "@vitejs/plugin-vue2": "2.3.1",
+    "@vitest/coverage-v8": "4.1.12",
+    "@vue/test-utils": "1.3.4",
+    "jsdom": "26.1.0",
     "storybook-utils": "workspace:storybook-utils@*",
     "vite": "7.3.7",
+    "vitest": "4.1.12",
     "vue": "2.7.15",
     "vue-template-compiler": "2.7.15",
     "vue-tsc": "2.2.0"

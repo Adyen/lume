@@ -1,6 +1,13 @@
+import '@testing-library/jest-dom/vitest';
+import { cleanup } from '@testing-library/vue';
 import ResizeObserver from 'resize-observer-polyfill';
+import { afterEach } from 'vitest';
 
-// Jest cannot find these functionalities natively, so we pad them in as best we need to
+afterEach(() => {
+  cleanup();
+});
+
+// jsdom does not implement ResizeObserver natively.
 global.ResizeObserver = ResizeObserver;
 global.structuredClone = (object) => JSON.parse(JSON.stringify(object));
 global.waitFor = (assertion, { interval = 20, timeout = 1000 } = {}) => {
