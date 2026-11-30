@@ -1,6 +1,8 @@
-import { coverageConfigDefaults, defineConfig } from 'vitest/config';
-import { resolve } from 'path';
 import vue from '@vitejs/plugin-vue';
+import { resolve } from 'node:path';
+import { defineConfig } from 'vitest/config';
+
+import { createCoverageConfig } from '../lib/test/config/coverage';
 
 export default defineConfig({
   define: {
@@ -11,28 +13,28 @@ export default defineConfig({
     include: ['../lib/src/**/*.spec.{js,ts}'],
     setupFiles: ['../lib/test/config/setupTests.ts'],
     environment: 'jsdom',
-    coverage: {
-      provider: 'v8',
-      reportsDirectory: `./test/coverage`,
-      include: [`${resolve(__dirname, '../lib/src')}/**/*.{ts,vue}`],
-      exclude: [
-        ...coverageConfigDefaults.exclude,
-        '**/*.spec.{js,ts}',
-        '**/*.stories.{js,ts}',
-        '**/docs/**',
-        '**/playground/**',
-        '**/next/**',
-      ],
-      allowExternal: true,
-    },
+    coverage: createCoverageConfig(),
   },
   resolve: {
     alias: [
-      { find: '@', replacement: resolve(__dirname, '../lib/src') },
-      { find: '@test', replacement: resolve(__dirname, '../lib/test') },
+      { find: '@', replacement: resolve(import.meta.dirname, '../lib/src') },
+      {
+        find: '@test',
+        replacement: resolve(import.meta.dirname, '../lib/test'),
+      },
       {
         find: '@vue/test-utils',
-        replacement: resolve(__dirname, 'node_modules/@vue/test-utils'),
+        replacement: resolve(
+          import.meta.dirname,
+          'node_modules/@vue/test-utils'
+        ),
+      },
+      {
+        find: '@testing-library/vue',
+        replacement: resolve(
+          import.meta.dirname,
+          './src/__tests__/testing-library-vue3-bridge.ts'
+        ),
       },
     ],
   },

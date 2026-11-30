@@ -19,7 +19,9 @@
     "prepare": "pnpm run confighooks && echo \" ✔ Git hooks path configured to ./git-hooks\"",
     "release": "release-it",
     "storybook": "pnpm --parallel -r --filter='./packages/*' run storybook",
-    "test": "pnpm --filter='./packages/vue3' run test"
+    "test": "pnpm --filter='./packages/vue3' run test",
+    "test:vue2": "pnpm --filter='./packages/vue2' run test",
+    "test:vue3": "pnpm --filter='./packages/vue3' run test"
   },
   "devDependencies": {
     "@eslint/js": "9.31.0",
