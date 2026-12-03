@@ -4,7 +4,7 @@ import ResizeObserver from 'resize-observer-polyfill';
 import { afterEach } from 'vitest';
 
 afterEach(() => {
-  cleanup();
+    cleanup();
 });
 
 // jsdom does not implement ResizeObserver natively.

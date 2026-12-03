@@ -4,26 +4,26 @@ import { coverageConfigDefaults, type CoverageV8Options } from 'vitest/config';
 const LIB_SRC_DIR = resolve(import.meta.dirname, '../../src');
 
 export const LUME_COVERAGE_EXCLUDE = [
-  ...coverageConfigDefaults.exclude,
-  '**/*.spec.{js,ts}',
-  '**/*.stories.{js,ts}',
-  '**/*.d.ts',
-  '**/index.ts',
-  '**/plugin.ts',
-  '**/types.ts',
-  '**/types/**',
-  '**/docs/**',
-  '**/playground/**',
-  '**/next/**',
+    ...coverageConfigDefaults.exclude,
+    '**/*.spec.{js,ts}',
+    '**/*.stories.{js,ts}',
+    '**/*.d.ts',
+    '**/index.ts',
+    '**/plugin.ts',
+    '**/types.ts',
+    '**/types/**',
+    '**/docs/**',
+    '**/playground/**',
+    '**/next/**',
 ];
 
 export function createCoverageConfig(): CoverageV8Options & { provider: 'v8' } {
-  return {
-    provider: 'v8',
-    reportsDirectory: './test/coverage',
-    reporter: ['text', 'json-summary', 'html'],
-    include: [`${LIB_SRC_DIR}/**/*.{ts,vue}`],
-    exclude: LUME_COVERAGE_EXCLUDE,
-    allowExternal: true,
-  };
+    return {
+        provider: 'v8',
+        reportsDirectory: './test/coverage',
+        reporter: ['text', 'json-summary', 'html'],
+        include: [`${LIB_SRC_DIR}/**/*.{ts,vue}`],
+        exclude: LUME_COVERAGE_EXCLUDE,
+        allowExternal: true,
+    };
 }
