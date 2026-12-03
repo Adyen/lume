@@ -1,18 +1,19 @@
 import { describe, expect, it, test } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { fireEvent } from '@testing-library/vue';
 
 import LumeLegend from './lume-chart-legend.vue';
 
+import { renderChart } from '@test/unit/render-chart';
 import { generateData } from '@test/unit/mock-data';
 
 describe('lume-chart-legend.vue', () => {
     test('mounts component', () => {
         const numberOfSets = 3;
         const data = generateData(numberOfSets, 7, 1000, false, false, true);
-        const wrapper = mount(LumeLegend, { props: { data } });
+        const { container } = renderChart(LumeLegend, { props: { data } });
 
-        expect(wrapper.exists()).toBeTruthy();
-        expect(wrapper.findAll('[data-j-chart-legend__symbol]')).toHaveLength(numberOfSets);
+        expect(container.firstElementChild).not.toBeNull();
+        expect(container.querySelectorAll('[data-j-chart-legend__symbol]')).toHaveLength(numberOfSets);
     });
 
     test('validation fails when color is not specified', () => {
@@ -25,17 +26,17 @@ describe('lume-chart-legend.vue', () => {
     describe('Events API', () => {
         it('should dispatch `click` if user clicks a legend item', async () => {
             const data = generateData(3, 7, 1000, false, false, true);
-            const wrapper = mount(LumeLegend, { props: { data } });
+            const { container, emitted } = renderChart(LumeLegend, { props: { data } });
 
-            const items = wrapper.findAll('[data-j-chart-legend__symbol-wrapper=""]');
+            const items = container.querySelectorAll('[data-j-chart-legend__symbol-wrapper=""]');
 
-            await items[0].trigger('click');
-            await items[2].trigger('click');
+            await fireEvent.click(items[0]);
+            await fireEvent.click(items[2]);
 
-            expect(wrapper.emitted()).toHaveProperty('click');
-            expect(wrapper.emitted().click).toHaveLength(2);
+            expect(emitted()).toHaveProperty('click');
+            expect(emitted().click).toHaveLength(2);
 
-            const eventPayload = wrapper.emitted().click[0][0];
+            const eventPayload = emitted().click[0][0];
 
             expect(eventPayload).toHaveProperty('index');
             expect(eventPayload).toHaveProperty('dataset');
@@ -44,17 +45,17 @@ describe('lume-chart-legend.vue', () => {
 
         it('should dispatch `mouseenter` if user mouses over a legend item', async () => {
             const data = generateData(3, 7, 1000, false, false, true);
-            const wrapper = mount(LumeLegend, { props: { data } });
+            const { container, emitted } = renderChart(LumeLegend, { props: { data } });
 
-            const items = wrapper.findAll('[data-j-chart-legend__symbol-wrapper=""]');
+            const items = container.querySelectorAll('[data-j-chart-legend__symbol-wrapper=""]');
 
-            await items[0].trigger('mouseenter');
-            await items[2].trigger('mouseenter');
+            await fireEvent.mouseEnter(items[0]);
+            await fireEvent.mouseEnter(items[2]);
 
-            expect(wrapper.emitted()).toHaveProperty('mouseenter');
-            expect(wrapper.emitted().mouseenter).toHaveLength(2);
+            expect(emitted()).toHaveProperty('mouseenter');
+            expect(emitted().mouseenter).toHaveLength(2);
 
-            const eventPayload = wrapper.emitted().mouseenter[0][0];
+            const eventPayload = emitted().mouseenter[0][0];
 
             expect(eventPayload).toHaveProperty('index');
             expect(eventPayload).toHaveProperty('dataset');
@@ -63,12 +64,12 @@ describe('lume-chart-legend.vue', () => {
 
         it('should dispatch `mouseleave` if user mouses away from the legend', async () => {
             const data = generateData(3, 7, 1000, false, false, true);
-            const wrapper = mount(LumeLegend, { props: { data } });
+            const { container, emitted } = renderChart(LumeLegend, { props: { data } });
 
-            await wrapper.trigger('mouseleave');
+            await fireEvent.mouseLeave(container.firstElementChild);
 
-            expect(wrapper.emitted()).toHaveProperty('mouseleave');
-            expect(wrapper.emitted().mouseleave).toHaveLength(1);
+            expect(emitted()).toHaveProperty('mouseleave');
+            expect(emitted().mouseleave).toHaveLength(1);
         });
     });
 });

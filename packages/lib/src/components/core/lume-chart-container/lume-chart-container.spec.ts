@@ -1,7 +1,8 @@
-import { mount } from '@vue/test-utils';
+import { fireEvent } from '@testing-library/vue';
 
 import LumeChartContainer from './lume-chart-container.vue';
 
+import { renderChart } from '@test/unit/render-chart';
 import { useCustomBoundingRectClient, useCustomResizeObserver } from '@test/unit/reusable.test';
 
 const defaultMargins = {
@@ -16,14 +17,13 @@ describe('chart-container.vue', () => {
     useCustomBoundingRectClient();
 
     test('mounts component', () => {
-        const wrapper = mount(LumeChartContainer, {
+        const { container, emitted } = renderChart(LumeChartContainer, {
             props: { margins: defaultMargins },
         });
 
-        const el = wrapper.find('[data-j-chart-container]');
-        expect(el.exists()).toBeTruthy();
-        expect(wrapper.emitted('mouseleave')).toBeFalsy();
-        expect(wrapper.emitted('resize')).toBeFalsy();
+        expect(container.querySelector('[data-j-chart-container]')).not.toBeNull();
+        expect(emitted().mouseleave).toBeFalsy();
+        expect(emitted().resize).toBeFalsy();
     });
 
     test('mounts component and set custom margin values', () => {
@@ -32,63 +32,57 @@ describe('chart-container.vue', () => {
             left: 14,
         };
 
-        const wrapper = mount(LumeChartContainer, {
+        const { container } = renderChart(LumeChartContainer, {
             props: { margins },
         });
 
-        const el = wrapper.find('[data-j-chart-container__group]');
-        expect(el.attributes()['transform']).toEqual(`translate(${margins.left}, ${margins.top})`);
+        const el = container.querySelector('[data-j-chart-container__group]');
+        expect(el.getAttribute('transform')).toEqual(`translate(${margins.left}, ${margins.top})`);
     });
 
     describe('Events API', () => {
         it('should dispatch `click` if user clicks the <svg> container', async () => {
-            const wrapper = mount(LumeChartContainer, {
+            const { container, emitted } = renderChart(LumeChartContainer, {
                 props: { margins: defaultMargins },
             });
 
-            const svgContainer = wrapper.find('[data-j-chart-container__root=""]');
+            await fireEvent.click(container.querySelector('[data-j-chart-container__root=""]'));
 
-            await svgContainer.trigger('click');
-
-            expect(wrapper.emitted()).toHaveProperty('click');
-            expect(wrapper.emitted().click).toHaveLength(1);
+            expect(emitted()).toHaveProperty('click');
+            expect(emitted().click).toHaveLength(1);
         });
 
         it('should dispatch `mouseenter` if user mouses over the <svg> container', async () => {
-            const wrapper = mount(LumeChartContainer, {
+            const { container, emitted } = renderChart(LumeChartContainer, {
                 props: { margins: defaultMargins },
             });
 
-            const svgContainer = wrapper.find('[data-j-chart-container__root=""]');
+            await fireEvent.mouseEnter(container.querySelector('[data-j-chart-container__root=""]'));
 
-            await svgContainer.trigger('mouseenter');
-
-            expect(wrapper.emitted()).toHaveProperty('mouseenter');
-            expect(wrapper.emitted().mouseenter).toHaveLength(1);
+            expect(emitted()).toHaveProperty('mouseenter');
+            expect(emitted().mouseenter).toHaveLength(1);
         });
 
         it('should dispatch `mouseleave` if user moves mouse away from the <svg> container', async () => {
-            const wrapper = mount(LumeChartContainer, {
+            const { container, emitted } = renderChart(LumeChartContainer, {
                 props: { margins: defaultMargins },
             });
 
-            const svgContainer = wrapper.find('[data-j-chart-container__root=""]');
+            await fireEvent.mouseLeave(container.querySelector('[data-j-chart-container__root=""]'));
 
-            await svgContainer.trigger('mouseleave');
-
-            expect(wrapper.emitted()).toHaveProperty('mouseleave');
-            expect(wrapper.emitted().mouseleave).toHaveLength(1);
+            expect(emitted()).toHaveProperty('mouseleave');
+            expect(emitted().mouseleave).toHaveLength(1);
         });
 
         it('should dispatch `resize` if <svg> container changes dimensions', async () => {
-            const wrapper = mount(LumeChartContainer, {
+            const { container, emitted } = renderChart(LumeChartContainer, {
                 props: { margins: defaultMargins },
             });
 
-            await wrapper.trigger('resize');
+            await fireEvent(container.querySelector('[data-j-chart-container]'), new Event('resize'));
 
-            expect(wrapper.emitted()).toHaveProperty('resize');
-            expect(wrapper.emitted().resize).toHaveLength(1);
+            expect(emitted()).toHaveProperty('resize');
+            expect(emitted().resize).toHaveLength(1);
         });
     });
 });

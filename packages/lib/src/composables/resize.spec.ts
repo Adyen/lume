@@ -1,8 +1,9 @@
 import { nextTick } from 'vue';
-import { shallowMount } from '@vue/test-utils';
+import { fireEvent } from '@testing-library/vue';
 
 import { useResizeObserver } from './resize';
 
+import { renderChart } from '@test/unit/render-chart';
 import { useCustomResizeObserver } from '@test/unit/reusable.test';
 
 const newDimensions = {
@@ -12,9 +13,9 @@ const newDimensions = {
     },
 };
 
-const getResizeMixin = children => {
+const getResizeMixin = (children: string) => {
     let mixin = null;
-    const wrapper = shallowMount({
+    const renderResult = renderChart({
         setup() {
             mixin = useResizeObserver();
             return mixin;
@@ -22,20 +23,20 @@ const getResizeMixin = children => {
         template: `<div>${children}</div>`,
     });
 
-    return { wrapper, mixin };
+    return { ...renderResult, mixin };
 };
 
 describe('resize.ts', () => {
     const spy = useCustomResizeObserver(newDimensions.dimensions);
 
     test('should return expected object state and ref', async () => {
-        const { wrapper, mixin } = await getResizeMixin('<div ref="resizeRef" data-j-resize-root></div>');
+        const { container, mixin } = getResizeMixin('<div ref="resizeRef" data-j-resize-root></div>');
 
+        const el = container.querySelector('[data-j-resize-root]');
         // NOTE: We need to trigger the element resize, not the window
-        wrapper.find('[data-j-resize-root]').trigger('resize');
+        await fireEvent(el, new Event('resize'));
         await nextTick();
 
-        const el = wrapper.find('[data-j-resize-root]').element;
         expect(mixin.resizeRef.value).toEqual(el);
         expect(mixin.resizeState).toEqual(newDimensions);
         expect(spy).toHaveBeenCalledWith('observe');
@@ -43,9 +44,9 @@ describe('resize.ts', () => {
     });
 
     test('should call the unobserve method when component is being destroyed', () => {
-        const { wrapper } = getResizeMixin('<div ref="resizeRef" data-j-resize-root></div>');
+        const { unmount } = getResizeMixin('<div ref="resizeRef" data-j-resize-root></div>');
 
-        wrapper.unmount();
+        unmount();
         expect(spy).toHaveBeenCalledWith('unobserve');
     });
 
