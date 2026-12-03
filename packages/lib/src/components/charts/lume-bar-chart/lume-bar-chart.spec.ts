@@ -1,102 +1,84 @@
 import { describe, expect, test, vi } from 'vitest';
+import { waitFor } from '@testing-library/vue';
 import BarChart from './lume-bar-chart.vue';
 
-import { BaseTestSuite } from '@test/unit/reusable.test';
+import { renderChart } from '@test/unit/render-chart';
 import { generateData, labels, data as singleSetData, xScale, yScale } from '@test/unit/mock-data';
-import { flushPromises } from '@test/unit/flush-promises';
-
-import type { ChartTypeWithoutVariant } from '@/types/utils';
 
 const numberOfSets = 2;
 const numberOfBars = singleSetData[0].values.length;
 const multiSetData = generateData(numberOfSets, singleSetData[0].values.length);
-const chartType: ChartTypeWithoutVariant = 'bar';
-
-const barChartTestSuiteFactory = props => new BaseTestSuite(BarChart, props);
 
 describe('lume-bar-chart.vue', () => {
-    test('mounts component and sets prop values', async () => {
-        const wrapper = barChartTestSuiteFactory({
-            data: singleSetData,
-            labels,
-            xScale,
-            yScale,
-            chartType,
-        }).run().wrapper;
+    test('should display single bar chart', async () => {
+        const { container } = renderChart(BarChart, {
+            props: {
+                data: singleSetData,
+                labels,
+                xScale,
+                yScale,
+            },
+        });
 
-        await flushPromises();
-
-        expect(wrapper.find('[data-j-lume-bar-chart]')).toBeTruthy();
+        await waitFor(() => {
+            const el = container.querySelector('[data-j-single-bar-chart]');
+            expect(el).not.toBeNull();
+            expect(el.querySelectorAll('[data-j-lume-bar]')).toHaveLength(numberOfBars);
+        });
     });
 
-    test.skip('should display single bar chart', async () => {
-        const wrapper = barChartTestSuiteFactory({
-            data: singleSetData,
-            labels,
-            xScale,
-            yScale,
-            chartType,
-        }).wrapper;
+    test('should display grouped bar chart', async () => {
+        const { container } = renderChart(BarChart, {
+            props: {
+                data: multiSetData,
+                type: 'grouped',
+                labels,
+                xScale,
+                yScale,
+            },
+        });
 
-        await flushPromises();
-
-        const el = wrapper.find('[data-j-single-bar-chart]');
-
-        expect(el.exists()).toBeTruthy();
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(numberOfBars);
+        await waitFor(() => {
+            const el = container.querySelector('[data-j-grouped-bar-chart]');
+            expect(el).not.toBeNull();
+            expect(el.querySelectorAll('[data-j-lume-bar]')).toHaveLength(numberOfSets * numberOfBars);
+        });
     });
 
-    test.skip('should display grouped bar chart', async () => {
-        const type = 'grouped';
+    test('should display stacked bar chart', async () => {
+        const { container } = renderChart(BarChart, {
+            props: {
+                data: multiSetData,
+                type: 'stacked',
+                labels,
+                xScale,
+                yScale,
+            },
+        });
 
-        const wrapper = barChartTestSuiteFactory({
-            data: multiSetData,
-            type,
-            labels,
-            xScale,
-            yScale,
-            chartType,
-        }).wrapper;
-
-        await flushPromises();
-
-        const el = wrapper.find('[data-j-grouped-bar-chart]');
-
-        expect(el.exists()).toBeTruthy();
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(numberOfSets * numberOfBars);
-    });
-
-    test.skip('should display stacked bar chart', async () => {
-        const type = 'stacked';
-
-        const wrapper = barChartTestSuiteFactory({
-            data: multiSetData,
-            type,
-            labels,
-            xScale,
-            yScale,
-            chartType,
-        }).wrapper;
-
-        await flushPromises();
-
-        const el = wrapper.find('[data-j-stacked-bar-chart]');
-
-        expect(el.exists()).toBeTruthy();
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(numberOfSets * numberOfBars);
+        await waitFor(() => {
+            const el = container.querySelector('[data-j-stacked-bar-chart]');
+            expect(el).not.toBeNull();
+            expect(el.querySelectorAll('[data-j-lume-bar]')).toHaveLength(numberOfSets * numberOfBars);
+        });
     });
 
     test.skip('should throw an error when type is not applied for multiset', () => {
         const spy = vi.spyOn(console, 'error').mockImplementation(vi.fn);
-        expect(() =>
-            barChartTestSuiteFactory({
-                data: multiSetData,
-                labels,
-                xScale,
-                yScale,
-                chartType,
-            })
-        ).toThrowError("Bar chart needs a type when there's multiple datasets.");
-        expect(spy).toHaveBeenCalled();
+        try {
+            expect(() =>
+                renderChart(BarChart, {
+                    props: {
+                        data: multiSetData,
+                        labels,
+                        xScale,
+                        yScale,
+                    },
+                })
+            ).toThrowError("Bar chart needs a type when there's multiple datasets.");
+            expect(spy).toHaveBeenCalled();
+        } finally {
+            spy.mockRestore();
+        }
     });
 });

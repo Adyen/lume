@@ -1,53 +1,51 @@
 import { describe, expect, test } from 'vitest';
 import LumeLineChart from '@/components/charts/lume-line-chart/lume-line-chart.vue';
 
-import { BaseTestSuite } from '@test/unit/reusable.test';
+import { renderChart } from '@test/unit/render-chart';
 import { data, generateData, generateLinearScale, labels, xScale, yScale } from '@test/unit/mock-data';
 
-import type { ChartTypeWithoutVariant } from '@/types/utils';
-
 const numberOfLines = data[0].values.length;
-const chartType: ChartTypeWithoutVariant = 'line';
-const lineChartTestSuiteFactory = props => new BaseTestSuite(LumeLineChart, props);
 
 describe('lume-line-chart.vue', () => {
-    test('mounts component and sets prop values', () => {
-        const wrapper = lineChartTestSuiteFactory({
-            data,
-            labels,
-            xScale,
-            yScale,
-            chartType,
-        }).wrapper;
+    test('mounts component and renders lines', () => {
+        const { container } = renderChart(LumeLineChart, {
+            props: { data, labels, xScale, yScale },
+        });
 
-        const el = wrapper.find('[data-j-lume-line-chart]');
-        expect(el.exists()).toBeTruthy();
-        expect(el.find('[data-j-lume-line-group]').exists()).toBeTruthy();
-        expect(el.findAll('[data-j-line]')).toHaveLength(numberOfLines);
+        const el = container.querySelector('[data-j-lume-line-chart]');
+        expect(el).not.toBeNull();
+        expect(el.querySelector('[data-j-lume-line-group]')).not.toBeNull();
+        expect(el.querySelectorAll('[data-j-line]')).toHaveLength(numberOfLines);
     });
 
-    test('mounts component and sets prop with two datasets', () => {
+    test('mounts component with two datasets', () => {
         const numberOfSets = 2;
         const manipulatedData = generateData(numberOfSets, data[0].values.length);
         const linearScale = generateLinearScale(manipulatedData);
-        const wrapper = lineChartTestSuiteFactory({
-            data: manipulatedData,
-            labels,
-            xScale,
-            yScale: linearScale,
-            chartType,
-        }).wrapper;
+        const { container } = renderChart(LumeLineChart, {
+            props: {
+                data: manipulatedData,
+                labels,
+                xScale,
+                yScale: linearScale,
+            },
+        });
 
-        const elements = wrapper.findAll('[data-j-line]');
-        expect(elements).toHaveLength(numberOfSets * numberOfLines);
+        expect(container.querySelectorAll('[data-j-line]')).toHaveLength(numberOfSets * numberOfLines);
     });
 
-    const testSuite = lineChartTestSuiteFactory({
-        data: [],
-        labels,
-        xScale,
-        yScale,
-        chartType,
+    test('updates rendered lines when dataset prop changes', async () => {
+        const { container, updateProps } = renderChart(LumeLineChart, {
+            props: { data: [], labels, xScale, yScale },
+        });
+
+        await updateProps({ data: generateData(3, 7) });
+        expect(container.querySelectorAll('[data-j-line]')).toHaveLength(3 * 7);
+
+        await updateProps({ data: generateData(1, 0) });
+        expect(container.querySelectorAll('[data-j-line]')).toHaveLength(0);
+
+        await updateProps({ data: generateData(4, 5) });
+        expect(container.querySelectorAll('[data-j-line]')).toHaveLength(4 * 5);
     });
-    testSuite.run({ selector: '[data-j-line]', multisetData: [3, 7, 4, 5] });
 });

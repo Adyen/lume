@@ -1,55 +1,42 @@
 import { nextTick } from 'vue';
 import { describe, expect, test } from 'vitest';
+import { fireEvent } from '@testing-library/vue';
 
 import LumeSparkline from './lume-sparkline-chart.vue';
 
-import { BaseTestSuite, useCustomBoundingRectClient, useCustomResizeObserver } from '@test/unit/reusable.test';
+import { renderChart } from '@test/unit/render-chart';
+import { useCustomBoundingRectClient, useCustomResizeObserver } from '@test/unit/reusable.test';
 import { data, labels, xScale } from '@test/unit/mock-data';
 
 import { options as defaultOptions } from './defaults';
-
-const sparklineChartTestSuiteFactory = props => new BaseTestSuite(LumeSparkline, props);
 
 describe('lume-sparkline.vue', () => {
     useCustomResizeObserver();
     useCustomBoundingRectClient();
 
-    test('mounts component and sets prop values', async () => {
+    test('mounts component and renders sparkline area with default classes', async () => {
         // Note that we rely on the values coming back from the getBoundingRectClient() method, but we need to mock it
         // so that we get a non-zero value, passing consecutive steps. In jsdom the values coming back will always be zero
-
-        const wrapper = sparklineChartTestSuiteFactory({
-            data,
-            labels,
-            options: defaultOptions,
-            xScale,
-        }).run().wrapper;
-
-        const el = wrapper.findComponent(LumeSparkline);
-        const props = wrapper.props();
+        const { container } = renderChart(LumeSparkline, {
+            props: {
+                data,
+                labels,
+                options: defaultOptions,
+                xScale,
+            },
+        });
 
         // We need to trigger a resize for the computed properties to fall into shape
-        const triggerElement = wrapper.find('[data-j-chart-container]');
-        expect(triggerElement.exists()).toBe(true);
-        wrapper.find('[data-j-chart-container]').trigger('resize');
+        const triggerElement = container.querySelector('[data-j-chart-container]');
+        expect(triggerElement).not.toBeNull();
+        await fireEvent(triggerElement, new Event('resize'));
         await nextTick();
 
-        expect(el.exists()).toBe(true);
-
-        expect(props).toHaveProperty('data');
-        expect(props.data).toEqual(data);
-        expect(props).toHaveProperty('labels');
-        expect(props.labels).toEqual(labels);
-        expect(props).toHaveProperty('options');
-        expect(props.options).toEqual(defaultOptions);
-
-        const areaPath = el.find('[data-j-sparkline__area]');
-        expect(areaPath.exists()).toBe(true);
-        expect(areaPath.classes().includes('lume-fill--faded')).toBe(true);
-        expect(areaPath.classes().includes('lume-fill--skyblue')).toBe(true);
-        expect(areaPath.classes().includes('sparkline-chart__area--transition')).toBe(true);
-
-        expect(wrapper.vm.$data).not.toHaveProperty('areaPathDefinition');
+        const areaPath = container.querySelector('[data-j-sparkline__area]');
+        expect(areaPath).not.toBeNull();
+        expect(areaPath.classList.contains('lume-fill--faded')).toBe(true);
+        expect(areaPath.classList.contains('lume-fill--skyblue')).toBe(true);
+        expect(areaPath.classList.contains('sparkline-chart__area--transition')).toBe(true);
     });
 
     test('mounts component and sets custom area color', async () => {
@@ -57,43 +44,42 @@ describe('lume-sparkline.vue', () => {
         const mutatedData = JSON.parse(JSON.stringify(data));
         mutatedData[0].areaColor = areaColor;
 
-        const wrapper = sparklineChartTestSuiteFactory({
-            data: mutatedData,
-            labels,
-            xScale,
-            options: { ...defaultOptions, showArea: true },
-        }).run().wrapper;
+        const { container } = renderChart(LumeSparkline, {
+            props: {
+                data: mutatedData,
+                labels,
+                xScale,
+                options: { ...defaultOptions, showArea: true },
+            },
+        });
 
-        const el = wrapper.findComponent(LumeSparkline);
-        // We need to trigger a resize for the computed properties to fall into shape
-        el.trigger('resize');
-
+        const triggerElement = container.querySelector('[data-j-chart-container]');
+        await fireEvent(triggerElement, new Event('resize'));
         await nextTick();
 
-        const areaPath = el.find('[data-j-sparkline__area]');
-
-        expect(areaPath.classes().includes(`lume-fill--${areaColor}`)).toBe(true);
+        const areaPath = container.querySelector('[data-j-sparkline__area]');
+        expect(areaPath).not.toBeNull();
+        expect(areaPath.classList.contains(`lume-fill--${areaColor}`)).toBe(true);
     });
 
     test('transition to be disabled when the withTransition option is set to false', async () => {
-        const wrapper = sparklineChartTestSuiteFactory({
-            data,
-            labels,
-            options: { ...defaultOptions, withTransition: false },
-            xScale,
-        }).run().wrapper;
-
-        const el = wrapper.findComponent(LumeSparkline);
+        const { container } = renderChart(LumeSparkline, {
+            props: {
+                data,
+                labels,
+                options: { ...defaultOptions, withTransition: false },
+                xScale,
+            },
+        });
 
         // We need to trigger a resize for the computed properties to fall into shape
-        const triggerElement = wrapper.find('[data-j-chart-container]');
-        expect(triggerElement.exists()).toBe(true);
-        wrapper.find('[data-j-chart-container]').trigger('resize');
+        const triggerElement = container.querySelector('[data-j-chart-container]');
+        expect(triggerElement).not.toBeNull();
+        await fireEvent(triggerElement, new Event('resize'));
         await nextTick();
 
-        expect(el.exists()).toBe(true);
-
-        const areaPath = el.find('[data-j-sparkline__area]');
-        expect(areaPath.classes().includes('sparkline-chart__area--transition')).toBe(false);
+        const areaPath = container.querySelector('[data-j-sparkline__area]');
+        expect(areaPath).not.toBeNull();
+        expect(areaPath.classList.contains('sparkline-chart__area--transition')).toBe(false);
     });
 });

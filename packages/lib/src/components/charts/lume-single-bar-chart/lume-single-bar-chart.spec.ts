@@ -1,106 +1,73 @@
+import { describe, expect, test } from 'vitest';
 import SingleBarChart from './lume-single-bar-chart.vue';
 
-import { BaseTestSuite } from '@test/unit/reusable.test';
-import { data, labels, xScale, yScale } from '@test/unit/mock-data';
-
-import type { ChartTypeWithoutVariant } from '@/types/utils';
+import { renderChart } from '@test/unit/render-chart';
+import { data, generateData, labels, xScale, yScale } from '@test/unit/mock-data';
 
 const numberOfPositiveBars = 5;
 const numberOfNegativeBars = 2;
 const totalNumberOfBars = data[0].values.length;
-const chartType: ChartTypeWithoutVariant = 'bar';
-
-const singleBarChartTestSuiteFactory = props => new BaseTestSuite(SingleBarChart, props);
 
 describe('lume-single-bar-chart.vue', () => {
-    test('mounts component and sets prop values', () => {
-        const wrapper = singleBarChartTestSuiteFactory({
-            data,
-            labels,
-            xScale,
-            yScale,
-            chartType,
-        }).wrapper;
+    test('mounts component and renders bars with default vertical orientation', () => {
+        const { container } = renderChart(SingleBarChart, {
+            props: { data, labels, xScale, yScale },
+        });
 
-        const el = wrapper.find('[data-j-single-bar-chart]');
-        const props = wrapper.vm.$props;
-        expect(el.exists()).toBeTruthy();
-        expect(props).toHaveProperty('data');
-        expect(props.data).toEqual(data);
-        expect(props).toHaveProperty('labels');
-        expect(props.labels).toEqual(labels);
-        expect(props).toHaveProperty('xScale');
-        expect(props.xScale).toEqual(xScale);
-        expect(props).toHaveProperty('yScale');
-        expect(props.yScale).toEqual(yScale);
+        const el = container.querySelector('[data-j-single-bar-chart]');
+        expect(el).not.toBeNull();
 
-        expect(props).toHaveProperty('options');
-        expect(props.options).toEqual({});
-        expect(props).toHaveProperty('orientation');
-        expect(props.orientation).toEqual('vertical');
-        expect(props).toHaveProperty('title');
-        expect(props.title).toEqual(null);
-
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(totalNumberOfBars);
+        const bars = Array.from(el.querySelectorAll('[data-j-lume-bar]'));
+        expect(bars).toHaveLength(totalNumberOfBars);
+        expect(bars[0].classList.contains('lume-bar--transition-height')).toBe(true);
     });
 
     test('should display single bar chart with positive, negative and null bars', () => {
-        const wrapper = singleBarChartTestSuiteFactory({
-            data,
-            labels,
-            xScale,
-            yScale,
-            chartType,
-        }).wrapper;
+        const { container } = renderChart(SingleBarChart, {
+            props: { data, labels, xScale, yScale },
+        });
 
-        const el = wrapper.find('[data-j-single-bar-chart]');
+        const bars = Array.from(container.querySelectorAll('[data-j-single-bar-chart] [data-j-lume-bar]'));
+        const isNegative = (bar: Element) => bar.classList.contains('lume-bar--negative');
 
-        // check +ve bars
-        expect(el.findAllComponents('[data-j-lume-bar]')[0].props('isNegative')).toBeFalsy();
-        expect(el.findAllComponents('[data-j-lume-bar]')[2].props('isNegative')).toBeFalsy();
-        expect(el.findAllComponents('[data-j-lume-bar]')[3].props('isNegative')).toBeFalsy();
-        expect(el.findAllComponents('[data-j-lume-bar]')[6].props('isNegative')).toBeFalsy();
-        expect(el.findAllComponents('[data-j-lume-bar]').filter(item => !item.props('isNegative'))).toHaveLength(
-            numberOfPositiveBars
-        );
-        // check -ve bars
-        expect(el.findAllComponents('[data-j-lume-bar]')[1].props('isNegative')).toBeTruthy();
-        expect(el.findAllComponents('[data-j-lume-bar]')[4].props('isNegative')).toBeTruthy();
-        expect(el.findAllComponents('[data-j-lume-bar]').filter(item => item.props('isNegative'))).toHaveLength(
-            numberOfNegativeBars
-        );
-        // check null bars
-        expect(el.findAllComponents('[data-j-lume-bar]')[5].props('isNegative')).toBeFalsy();
+        expect(isNegative(bars[0])).toBe(false);
+        expect(isNegative(bars[2])).toBe(false);
+        expect(isNegative(bars[3])).toBe(false);
+        expect(isNegative(bars[6])).toBe(false);
+        expect(bars.filter(bar => !isNegative(bar))).toHaveLength(numberOfPositiveBars);
+
+        expect(isNegative(bars[1])).toBe(true);
+        expect(isNegative(bars[4])).toBe(true);
+        expect(bars.filter(bar => isNegative(bar))).toHaveLength(numberOfNegativeBars);
+
+        expect(isNegative(bars[5])).toBe(false);
     });
 
     test('should not display any bar with empty dataset', () => {
-        const emptyData = [
-            {
-                values: [],
+        const { container } = renderChart(SingleBarChart, {
+            props: {
+                data: [{ values: [] }],
+                labels: [],
+                xScale,
+                yScale,
             },
-        ];
+        });
 
-        const emptyLabels = [];
-
-        const wrapper = singleBarChartTestSuiteFactory({
-            data: emptyData,
-            labels: emptyLabels,
-            xScale,
-            yScale,
-            chartType,
-        }).wrapper;
-
-        const el = wrapper.find('[data-j-single-bar-chart]');
-
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(0);
+        expect(container.querySelectorAll('[data-j-single-bar-chart] [data-j-lume-bar]')).toHaveLength(0);
     });
 
-    const testSuite = singleBarChartTestSuiteFactory({
-        data: [],
-        labels,
-        xScale,
-        yScale,
-        chartType,
+    test('updates rendered bars when dataset prop changes', async () => {
+        const { container, updateProps } = renderChart(SingleBarChart, {
+            props: { data: [], labels, xScale, yScale },
+        });
+
+        await updateProps({ data: generateData(1, 7) });
+        expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(labels.length);
+
+        await updateProps({ data: generateData(1, 0) });
+        expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(labels.length);
+
+        await updateProps({ data: generateData(1, 5) });
+        expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(labels.length);
     });
-    testSuite.run({ selector: '[data-j-lume-bar]', multisetData: [1, 7, 1, 5] });
 });

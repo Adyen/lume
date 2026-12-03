@@ -1,66 +1,62 @@
 import { describe, expect, test } from 'vitest';
 import GroupedBarChart from './lume-grouped-bar-chart.vue';
 
-import { BaseTestSuite } from '@test/unit/reusable.test';
+import { renderChart } from '@test/unit/render-chart';
 import { data, generateData, generateLinearScale, labels, xScale, yScale } from '@test/unit/mock-data';
 
-import type { ChartTypeWithoutVariant, Orientation } from '@/types/utils';
+import type { Orientation } from '@/types/utils';
 
 const orientation: Orientation = 'horizontal';
-const chartType: ChartTypeWithoutVariant = 'bar';
 const numberOfBars = data[0].values.length;
 
-const groupedBarChartTestSuiteFactory = props => new BaseTestSuite(GroupedBarChart, props);
-
 describe('lume-grouped-bar-chart.vue', () => {
-    test('mounts component and sets prop values', () => {
-        const wrapper = groupedBarChartTestSuiteFactory({
-            data,
-            labels,
-            xScale,
-            yScale,
-            chartType,
-        }).wrapper;
+    test('mounts component with default vertical orientation', () => {
+        const { container } = renderChart(GroupedBarChart, {
+            props: { data, labels, xScale, yScale },
+        });
 
-        const el = wrapper.find('[data-j-grouped-bar-chart]');
-        expect(el.exists()).toBeTruthy();
-        expect(el.find('[data-j-bars-group]').exists()).toBeTruthy();
-        const barsGroupComponent = el.findComponent('[data-j-bars-group]');
-        expect(barsGroupComponent.props('orientation')).toEqual('vertical');
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(numberOfBars);
+        const el = container.querySelector('[data-j-grouped-bar-chart]');
+        expect(el).not.toBeNull();
+        expect(el.querySelector('[data-j-bars-group]')).not.toBeNull();
+
+        const bars = el.querySelectorAll('[data-j-lume-bar]');
+        expect(bars).toHaveLength(numberOfBars);
+        expect(bars[0].classList.contains('lume-bar--transition-height')).toBe(true);
     });
 
     test('mounts component and sets custom orientation', () => {
         // Note that we need to flip the scales so as to feed band and linear scales correctly
-        const wrapper = groupedBarChartTestSuiteFactory({
-            data,
-            labels,
-            yScale: xScale,
-            xScale: yScale,
-            orientation,
-            chartType,
-        }).wrapper;
+        const { container } = renderChart(GroupedBarChart, {
+            props: {
+                data,
+                labels,
+                yScale: xScale,
+                xScale: yScale,
+                orientation,
+            },
+        });
 
-        const el = wrapper.findComponent('[data-j-bars-group]');
-        expect(el.props('orientation')).toEqual('horizontal');
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(numberOfBars);
+        const bars = container.querySelectorAll('[data-j-bars-group] [data-j-lume-bar]');
+        expect(bars).toHaveLength(numberOfBars);
+        expect(bars[0].classList.contains('lume-bar--transition-width')).toBe(true);
     });
 
     test('mounts component with double dataset', () => {
         const numberOfSets = 2;
         const manipulatedData = generateData(numberOfSets, data[0].values.length);
         const linearScale = generateLinearScale(manipulatedData);
-        // Note that we need to flip the scales so as to feed band and linear scales correctly
-        const wrapper = groupedBarChartTestSuiteFactory({
-            data: manipulatedData,
-            labels,
-            xScale,
-            yScale: linearScale,
-            chartType,
-        }).wrapper;
+        const { container } = renderChart(GroupedBarChart, {
+            props: {
+                data: manipulatedData,
+                labels,
+                xScale,
+                yScale: linearScale,
+            },
+        });
 
-        const el = wrapper.findComponent('[data-j-bars-group]');
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(numberOfSets * numberOfBars);
+        expect(container.querySelectorAll('[data-j-bars-group] [data-j-lume-bar]')).toHaveLength(
+            numberOfSets * numberOfBars
+        );
     });
 
     test('mounts component with double dataset and custom orientation', () => {
@@ -68,34 +64,37 @@ describe('lume-grouped-bar-chart.vue', () => {
         const manipulatedData = generateData(numberOfSets, data[0].values.length);
         const linearScale = generateLinearScale(manipulatedData);
         // Note that we need to flip the scales so as to feed band and linear scales correctly
-        const wrapper = groupedBarChartTestSuiteFactory({
-            data: manipulatedData,
-            labels,
-            yScale: xScale,
-            xScale: linearScale,
-            orientation,
-            chartType,
-        }).wrapper;
+        const { container } = renderChart(GroupedBarChart, {
+            props: {
+                data: manipulatedData,
+                labels,
+                yScale: xScale,
+                xScale: linearScale,
+                orientation,
+            },
+        });
 
-        const el = wrapper.findComponent('[data-j-bars-group]');
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(numberOfSets * numberOfBars);
+        expect(container.querySelectorAll('[data-j-bars-group] [data-j-lume-bar]')).toHaveLength(
+            numberOfSets * numberOfBars
+        );
     });
 
     test('mounts component with double dataset with negative values', () => {
         const numberOfSets = 2;
         const manipulatedData = generateData(numberOfSets, data[0].values.length, 1000, false, true);
         const linearScale = generateLinearScale(manipulatedData);
-        // Note that we need to flip the scales so as to feed band and linear scales correctly
-        const wrapper = groupedBarChartTestSuiteFactory({
-            data: manipulatedData,
-            labels,
-            xScale,
-            yScale: linearScale,
-            chartType,
-        }).wrapper;
+        const { container } = renderChart(GroupedBarChart, {
+            props: {
+                data: manipulatedData,
+                labels,
+                xScale,
+                yScale: linearScale,
+            },
+        });
 
-        const el = wrapper.findComponent('[data-j-bars-group]');
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(numberOfSets * numberOfBars);
+        expect(container.querySelectorAll('[data-j-bars-group] [data-j-lume-bar]')).toHaveLength(
+            numberOfSets * numberOfBars
+        );
     });
 
     test('mounts component with double dataset and custom orientation with negative values', () => {
@@ -103,25 +102,33 @@ describe('lume-grouped-bar-chart.vue', () => {
         const manipulatedData = generateData(numberOfSets, data[0].values.length, 1000, false, true);
         const linearScale = generateLinearScale(manipulatedData);
         // Note that we need to flip the scales so as to feed band and linear scales correctly
-        const wrapper = groupedBarChartTestSuiteFactory({
-            data: manipulatedData,
-            labels,
-            yScale: xScale,
-            xScale: linearScale,
-            orientation,
-            chartType,
-        }).wrapper;
+        const { container } = renderChart(GroupedBarChart, {
+            props: {
+                data: manipulatedData,
+                labels,
+                yScale: xScale,
+                xScale: linearScale,
+                orientation,
+            },
+        });
 
-        const el = wrapper.findComponent('[data-j-bars-group]');
-        expect(el.findAll('[data-j-lume-bar]')).toHaveLength(numberOfSets * numberOfBars);
+        expect(container.querySelectorAll('[data-j-bars-group] [data-j-lume-bar]')).toHaveLength(
+            numberOfSets * numberOfBars
+        );
     });
 
-    const testSuite = groupedBarChartTestSuiteFactory({
-        data: [],
-        labels,
-        xScale,
-        yScale,
-        chartType,
+    test('updates rendered bars when dataset prop changes', async () => {
+        const { container, updateProps } = renderChart(GroupedBarChart, {
+            props: { data: [], labels, xScale, yScale },
+        });
+
+        await updateProps({ data: generateData(3, 7) });
+        expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(3 * labels.length);
+
+        await updateProps({ data: generateData(1, 0) });
+        expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(labels.length);
+
+        await updateProps({ data: generateData(4, 5) });
+        expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(4 * labels.length);
     });
-    testSuite.run({ selector: '[data-j-lume-bar]', multisetData: [3, 7, 4, 5] });
 });

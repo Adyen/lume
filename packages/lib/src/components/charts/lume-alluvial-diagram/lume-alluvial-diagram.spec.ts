@@ -1,17 +1,15 @@
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { nextTick } from 'vue';
-import { mount } from '@vue/test-utils';
+import { fireEvent } from '@testing-library/vue';
 
 import LumeAlluvialDiagram from './lume-alluvial-diagram.vue';
 
-import { BaseTestSuite } from '@test/unit/reusable.test';
+import { renderChart } from '@test/unit/render-chart';
 import { alluvialData } from '@test/unit/alluvial-mock-data';
 import { generateData } from '@test/unit/utils/data-generator';
 
 import DATASETS from '@/docs/storybook-data/alluvial-data';
 
-const AlluvialDiagramTestSuiteFactory = (data = DATASETS.Basic.data) =>
-    new BaseTestSuite(LumeAlluvialDiagram, { data });
 const [baseData] = generateData();
 
 describe('lume-alluvial-diagram.vue', () => {
@@ -24,11 +22,8 @@ describe('lume-alluvial-diagram.vue', () => {
             },
         ];
 
-        const testSuite = AlluvialDiagramTestSuiteFactory(data);
-
-        const wrapper = testSuite.run().wrapper;
-        const el = wrapper.find('[data-j-alluvial-diagram]');
-        expect(el.exists()).toBeTruthy();
+        const { container } = renderChart(LumeAlluvialDiagram, { props: { data } });
+        expect(container.querySelector('[data-j-alluvial-diagram]')).not.toBeNull();
     };
 
     beforeAll(() => {
@@ -45,43 +40,34 @@ describe('lume-alluvial-diagram.vue', () => {
         console.error = originalError;
     });
 
-    test('mounts component and sets prop values', async () => {
-        const testSuite = AlluvialDiagramTestSuiteFactory();
+    test('mounts component and renders alluvial diagram', () => {
+        const { container } = renderChart(LumeAlluvialDiagram, {
+            props: { data: DATASETS.Basic.data },
+        });
 
-        const wrapper = testSuite.run().wrapper;
-        const el = wrapper.findComponent('[data-j-alluvial-diagram]');
-        const props = el.props();
-
-        expect(props.data).toBeDefined();
-        expect(props.color).toBe('skyblue');
-        expect(props.options).toBeDefined();
-
-        expect(el.exists()).toBeTruthy();
+        expect(container.querySelector('[data-j-alluvial-diagram]')).not.toBeNull();
     });
 
-    test('mounts component and sets prop values using random data', async () => {
+    test('mounts component using random data', () => {
         const data = generateData();
-        const testSuite = AlluvialDiagramTestSuiteFactory(data);
+        const { container } = renderChart(LumeAlluvialDiagram, { props: { data } });
 
-        const wrapper = testSuite.run().wrapper;
-        const el = wrapper.find('[data-j-alluvial-diagram]');
-
-        expect(el.exists()).toBeTruthy();
+        expect(container.querySelector('[data-j-alluvial-diagram]')).not.toBeNull();
     });
 
-    test('mounts with gradient definitions', async () => {
-        const wrapper = mount(LumeAlluvialDiagram, {
+    test('mounts with gradient definitions', () => {
+        const { container } = renderChart(LumeAlluvialDiagram, {
             props: {
                 data: DATASETS.Basic.data,
                 options: { gradient: true },
             },
         });
 
-        expect(wrapper.find('defs').exists()).toBe(true);
+        expect(container.querySelector('defs')).not.toBeNull();
     });
 
     test('mounts with color derivation from incoming links', async () => {
-        const wrapper = mount(LumeAlluvialDiagram, {
+        const { container, updateProps } = renderChart(LumeAlluvialDiagram, {
             props: {
                 data: DATASETS.MultipleLevelsWithColorDerivationFromIncomingLinks.data,
                 options: {
@@ -90,13 +76,13 @@ describe('lume-alluvial-diagram.vue', () => {
             },
         });
 
-        await wrapper.setProps({
+        await updateProps({
             options: {
                 nodePadding: 200,
             },
         });
 
-        expect(wrapper.findAll('[data-j-alluvial-sub-nodes]')).toHaveLength(2);
+        expect(container.querySelectorAll('[data-j-alluvial-sub-nodes]')).toHaveLength(2);
     });
 
     // should be tested in the scope of alluvial-graph
@@ -118,7 +104,7 @@ describe('lume-alluvial-diagram.vue', () => {
 
         const data = [{ values }];
 
-        mount(LumeAlluvialDiagram, { props: { data } });
+        renderChart(LumeAlluvialDiagram, { props: { data } });
 
         await nextTick();
 
@@ -137,7 +123,7 @@ describe('lume-alluvial-diagram.vue', () => {
             },
         ];
 
-        mount(LumeAlluvialDiagram, { props: { data } });
+        renderChart(LumeAlluvialDiagram, { props: { data } });
 
         await nextTick();
 
@@ -145,12 +131,12 @@ describe('lume-alluvial-diagram.vue', () => {
         expect(console.error).toHaveBeenCalled();
     });
 
-    test('should be able to handle an dataset with a single node', async () => {
+    test('should be able to handle an dataset with a single node', () => {
         const values = [{ label: 'A', color: '01', value: 'A', targets: [] }];
         stageWithData(values);
     });
 
-    test('should be able to handle an dataset with only nodes but no edges', async () => {
+    test('should be able to handle an dataset with only nodes but no edges', () => {
         const values = [
             { label: 'A', color: '01', value: 'A', targets: [] },
             { label: 'B', color: '02', value: 'B', targets: [] },
@@ -176,7 +162,7 @@ describe('lume-alluvial-diagram.vue', () => {
             },
         ];
 
-        mount(LumeAlluvialDiagram, { props: { data } });
+        renderChart(LumeAlluvialDiagram, { props: { data } });
 
         await nextTick();
 
@@ -187,21 +173,20 @@ describe('lume-alluvial-diagram.vue', () => {
     test('should toggle the sub-nodes of an expandable node on click', async () => {
         const nodeCount = alluvialData[0].values.length;
         const subNodeCount = 3; // Sub-nodes of `flowB`
-        const getNodeBlocks = () => wrapper.findAll('rect.lume-alluvial-group__node-block');
-
-        const wrapper = mount(LumeAlluvialDiagram, {
+        const { container, updateProps } = renderChart(LumeAlluvialDiagram, {
             props: { data: alluvialData },
         });
+        const getNodeBlocks = () => container.querySelectorAll('rect.lume-alluvial-group__node-block');
 
-        await wrapper.setProps({ containerSize: { width: 720, height: 480 } }); // Trigger graph calculation
+        await updateProps({ containerSize: { width: 720, height: 480 } }); // Trigger graph calculation
 
         expect(getNodeBlocks()).toHaveLength(nodeCount - subNodeCount);
 
-        await wrapper.find('[data-id="flowB"]').trigger('click');
+        await fireEvent.click(container.querySelector('[data-id="flowB"]'));
 
         expect(getNodeBlocks()).toHaveLength(nodeCount);
 
-        await wrapper.find('[data-id="flowB"]').trigger('click');
+        await fireEvent.click(container.querySelector('[data-id="flowB"]'));
 
         expect(getNodeBlocks()).toHaveLength(nodeCount - subNodeCount);
     });
@@ -243,10 +228,10 @@ describe('lume-alluvial-diagram.vue', () => {
             },
         ];
 
-        const diagram = mount(LumeAlluvialDiagram, { props: { data } });
+        const { container, updateProps } = renderChart(LumeAlluvialDiagram, { props: { data } });
 
-        await diagram.setProps({ containerSize: { width: 720, height: 480 } }); // Trigger graph calculation
+        await updateProps({ containerSize: { width: 720, height: 480 } }); // Trigger graph calculation
 
-        expect(diagram.find('.lume-alluvial-group__node-block').attributes().y).toBe('39');
+        expect(container.querySelector('.lume-alluvial-group__node-block').getAttribute('y')).toBe('39');
     });
 });
