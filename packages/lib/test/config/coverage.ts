@@ -4,18 +4,18 @@ import { coverageConfigDefaults, type CoverageV8Options } from 'vitest/config';
 const LIB_SRC_DIR = resolve(import.meta.dirname, '../../src');
 
 export const LUME_COVERAGE_EXCLUDE = [
-  ...coverageConfigDefaults.exclude,
-  '**/*.spec.{js,ts}',
-  '**/*.stories.{js,ts}',
-  '**/*.d.ts',
-  '**/__tests__/**',
-  '**/index.ts',
-  '**/plugin.ts',
-  '**/types.ts',
-  '**/types/**',
-  '**/docs/**',
-  '**/playground/**',
-  '**/next/**',
+    ...coverageConfigDefaults.exclude,
+    '**/*.spec.{js,ts}',
+    '**/*.stories.{js,ts}',
+    '**/*.d.ts',
+    '**/__tests__/**',
+    '**/index.ts',
+    '**/plugin.ts',
+    '**/types.ts',
+    '**/types/**',
+    '**/docs/**',
+    '**/playground/**',
+    '**/next/**',
 ];
 
 export function createCoverageConfig(): CoverageV8Options & { provider: 'v8' } {

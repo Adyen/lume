@@ -47,11 +47,11 @@ export default {
 };
 
 export const Basic = {
-  render: (args) => ({
-    components: { LineBarChart },
-    setup() {
-      return { args };
-    },
-    template: `<line-bar-chart v-bind="args" />`,
-  }),
+    render: args => ({
+        components: { LineBarChart },
+        setup() {
+            return { args };
+        },
+        template: `<line-bar-chart v-bind="args" />`,
+    }),
 };

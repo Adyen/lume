@@ -79,6 +79,7 @@ export default {
             files: ['*.vue', '**/*.vue', '**/*/*.vue'],
             customSyntax: 'postcss-html',
             rules: {
+                '@stylistic/declaration-block-trailing-semicolon': null,
                 'no-duplicate-selectors': null,
                 'selector-no-qualifying-type': null,
             },

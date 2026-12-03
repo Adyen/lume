@@ -1,11 +1,12 @@
-const _importDynamic = new Function('modulePath', 'return import(modulePath)');
+const importDynamic = new Function('modulePath', 'return import(modulePath)');
 
-export const mdxLoaderOptions = async (config: {
-  mdxCompileOptions: { remarkPlugins?: unknown[] };
-}) => {
-  config.mdxCompileOptions.remarkPlugins =
-    config.mdxCompileOptions.remarkPlugins || [];
-  const { default: remarkGfm } = await _importDynamic('remark-gfm');
-  config.mdxCompileOptions.remarkPlugins.push(remarkGfm);
-  return config;
+export const mdxLoaderOptions = async (config: { mdxCompileOptions: { remarkPlugins?: Array<unknown> } }) => {
+    const { default: remarkGfm } = await importDynamic('remark-gfm');
+    return {
+        ...config,
+        mdxCompileOptions: {
+            ...config.mdxCompileOptions,
+            remarkPlugins: [...(config.mdxCompileOptions.remarkPlugins || []), remarkGfm],
+        },
+    };
 };

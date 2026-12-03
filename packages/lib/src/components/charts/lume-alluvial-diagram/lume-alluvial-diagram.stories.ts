@@ -2,11 +2,11 @@ import { ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3';
 
 import {
-  actionEventHandlerTemplate,
-  captureAction,
-  storybookDocsParameter,
-  withSizeArgs,
-  withSizeArgTypes,
+    actionEventHandlerTemplate,
+    captureAction,
+    storybookDocsParameter,
+    withSizeArgs,
+    withSizeArgTypes,
 } from '@/docs/storybook-helpers';
 import DATASETS from '@/docs/storybook-data/alluvial-data';
 
@@ -60,13 +60,13 @@ export default meta;
 type Story = StoryObj<typeof LumeAlluvialDiagram>;
 
 export const Basic: Story = {
-  parameters: storybookDocsParameter(basicExample),
-  render: (args) => ({
-    components: { LumeAlluvialDiagram },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(basicExample),
+    render: args => ({
+        components: { LumeAlluvialDiagram },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-alluvial-diagram v-bind="args" ${actionEventHandlerTemplate} />
   </div>`,
     }),
@@ -80,13 +80,13 @@ export const Basic: Story = {
 };
 
 export const MultipleLevels: Story = {
-  parameters: storybookDocsParameter(multipleLevelsExample),
-  render: (args) => ({
-    components: { LumeAlluvialDiagram },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(multipleLevelsExample),
+    render: args => ({
+        components: { LumeAlluvialDiagram },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-alluvial-diagram v-bind="args" ${actionEventHandlerTemplate} />
   </div>`,
     }),
@@ -102,13 +102,13 @@ export const MultipleLevels: Story = {
 };
 
 export const InnerAlignedNodeLabels: Story = {
-  parameters: storybookDocsParameter(innerAlignedNodeLabelsExample),
-  render: (args) => ({
-    components: { LumeAlluvialDiagram },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(innerAlignedNodeLabelsExample),
+    render: args => ({
+        components: { LumeAlluvialDiagram },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-alluvial-diagram v-bind="args" ${actionEventHandlerTemplate} />
   </div>`,
     }),
@@ -124,15 +124,13 @@ export const InnerAlignedNodeLabels: Story = {
 };
 
 export const MultipleLevelsWithColorDerivationFromIncomingLinks: Story = {
-  parameters: storybookDocsParameter(
-    multipleLevelsWithColorDerivationFromIncomingLinksExample
-  ),
-  render: (args) => ({
-    components: { LumeAlluvialDiagram },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(multipleLevelsWithColorDerivationFromIncomingLinksExample),
+    render: args => ({
+        components: { LumeAlluvialDiagram },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-alluvial-diagram v-bind="args" ${actionEventHandlerTemplate} />
   </div>`,
     }),
@@ -144,13 +142,13 @@ export const MultipleLevelsWithColorDerivationFromIncomingLinks: Story = {
 };
 
 export const CustomCurveFunction: Story = {
-  parameters: storybookDocsParameter(customCurveFunctionExample),
-  render: (args) => ({
-    components: { LumeAlluvialDiagram },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(customCurveFunctionExample),
+    render: args => ({
+        components: { LumeAlluvialDiagram },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-alluvial-diagram v-bind="args" ${actionEventHandlerTemplate} />
   </div>`,
     }),
@@ -165,19 +163,19 @@ export const CustomCurveFunction: Story = {
 };
 
 export const CustomNodeSlots: Story = {
-  parameters: storybookDocsParameter(customNodeSlotsExample),
-  render: (args) => ({
-    components: {
-      LumeTooltip,
-      LumeAlluvialDiagram,
-      LumeAlluvialNodeLabel,
-      LumeAlluvialNodeValue,
-    },
-    setup() {
-      const targetElement = ref(null);
-      return { args, targetElement };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(customNodeSlotsExample),
+    render: args => ({
+        components: {
+            LumeTooltip,
+            LumeAlluvialDiagram,
+            LumeAlluvialNodeLabel,
+            LumeAlluvialNodeValue,
+        },
+        setup() {
+            const targetElement = ref(null);
+            return { args, targetElement };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-alluvial-diagram v-bind="args">
       <template #node-text-students="{ node }">
         <tspan
@@ -206,13 +204,13 @@ export const CustomNodeSlots: Story = {
 };
 
 export const NodeOffset: Story = {
-  parameters: storybookDocsParameter(nodeOffsetExample),
-  render: (args) => ({
-    components: { LumeAlluvialDiagram },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(nodeOffsetExample),
+    render: args => ({
+        components: { LumeAlluvialDiagram },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-alluvial-diagram v-bind="args" ${actionEventHandlerTemplate} />
   </div>`,
     }),
@@ -228,13 +226,13 @@ export const NodeOffset: Story = {
 };
 
 export const Empty: Story = {
-  parameters: storybookDocsParameter(emptyExample),
-  render: (args) => ({
-    components: { LumeAlluvialDiagram },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(emptyExample),
+    render: args => ({
+        components: { LumeAlluvialDiagram },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-alluvial-diagram v-bind="args" ${actionEventHandlerTemplate} />
   </div>`,
     }),

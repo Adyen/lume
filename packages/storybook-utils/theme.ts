@@ -1,6 +1,6 @@
 export default {
-  base: 'light' as const,
-  brandTitle: 'Lume Storybook',
+    base: 'light' as const,
+    brandTitle: 'Lume Storybook',
 
     // Storybook-specific color palette
     colorPrimary: '#a9d6ff',
@@ -21,9 +21,9 @@ export default {
     barSelectedColor: '#0066ff',
     barBg: '#fff',
 
-  // Form colors
-  inputBg: '#fff',
-  inputBorder: '#e3e6eb',
-  inputTextColor: '#00112c',
-  inputBorderRadius: 4,
+    // Form colors
+    inputBg: '#fff',
+    inputBorder: '#e3e6eb',
+    inputTextColor: '#00112c',
+    inputBorderRadius: 4,
 };

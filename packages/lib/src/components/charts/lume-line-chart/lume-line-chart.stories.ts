@@ -2,11 +2,11 @@ import { computed, ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3';
 
 import {
-  actionEventHandlerTemplate,
-  captureAction,
-  storybookDocsParameter,
-  withSizeArgs,
-  withSizeArgTypes,
+    actionEventHandlerTemplate,
+    captureAction,
+    storybookDocsParameter,
+    withSizeArgs,
+    withSizeArgTypes,
 } from '@/docs/storybook-helpers';
 import DATASETS from '@/docs/storybook-data/base-data';
 
@@ -59,13 +59,13 @@ export default meta;
 type Story = StoryObj<typeof LumeLineChart>;
 
 export const Basic: Story = {
-  parameters: storybookDocsParameter(basicExample),
-  render: (args) => ({
-    components: { LumeLineChart },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(basicExample),
+    render: args => ({
+        components: { LumeLineChart },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate} />
 </div>`,
     }),
@@ -76,13 +76,13 @@ export const Basic: Story = {
 };
 
 export const MultipleDatasets: Story = {
-  parameters: storybookDocsParameter(multipleDatasetsExample),
-  render: (args) => ({
-    components: { LumeLineChart },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(multipleDatasetsExample),
+    render: args => ({
+        components: { LumeLineChart },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate} />
 </div>`,
     }),
@@ -93,13 +93,13 @@ export const MultipleDatasets: Story = {
 };
 
 export const MultipleDatasetsWithEmptyLabels: Story = {
-  parameters: storybookDocsParameter(multipleDatasetsWithEmptyLabelsExample),
-  render: (args) => ({
-    components: { LumeLineChart },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(multipleDatasetsWithEmptyLabelsExample),
+    render: args => ({
+        components: { LumeLineChart },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate} />
 </div>`,
     }),
@@ -110,38 +110,35 @@ export const MultipleDatasetsWithEmptyLabels: Story = {
 };
 
 export const MultipleDatasetsWithCustomTooltip: Story = {
-  parameters: storybookDocsParameter(multipleDatasetsWithCustomTooltipExample),
-  render: (args) => ({
-    components: { LumeLineChart, LumeTooltip, LumeTooltipSummary },
-    setup() {
-      const showSummary = ref(false);
-      const customItemsFunction = (data, hoveredIndex) => {
-        if (hoveredIndex > -1) {
-          return data.map((item) => ({
-            ...item,
-            value: item.values[hoveredIndex]?.value ?? 0,
-          }));
-        }
-        return [];
-      };
-      const computeTotal = (data, hoveredIndex) => {
-        if (hoveredIndex > -1) {
-          return data.reduce(
-            (acc, current) => acc + (current.values[hoveredIndex]?.value ?? 0),
-            0
-          );
-        }
-        return 0;
-      };
-      return {
-        args,
-        captureAction,
-        showSummary,
-        customItemsFunction,
-        computeTotal,
-      };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(multipleDatasetsWithCustomTooltipExample),
+    render: args => ({
+        components: { LumeLineChart, LumeTooltip, LumeTooltipSummary },
+        setup() {
+            const showSummary = ref(false);
+            const customItemsFunction = (data, hoveredIndex) => {
+                if (hoveredIndex > -1) {
+                    return data.map(item => ({
+                        ...item,
+                        value: item.values[hoveredIndex]?.value ?? 0,
+                    }));
+                }
+                return [];
+            };
+            const computeTotal = (data, hoveredIndex) => {
+                if (hoveredIndex > -1) {
+                    return data.reduce((acc, current) => acc + (current.values[hoveredIndex]?.value ?? 0), 0);
+                }
+                return 0;
+            };
+            return {
+                args,
+                captureAction,
+                showSummary,
+                customItemsFunction,
+                computeTotal,
+            };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate}>
       <template #tooltip = "{ opened, data, hoveredIndex, targetElement, handleMouseEnter, handleMouseLeave }">
         <lume-tooltip
@@ -179,27 +176,27 @@ export const MultipleDatasetsWithCustomTooltip: Story = {
 };
 
 export const CustomTooltip: Story = {
-  parameters: storybookDocsParameter(customTooltipExample),
-  render: (args) => ({
-    components: { LumeLineChart, LumeTooltip },
-    setup() {
-      const computedColor = computed(() => Colors[args.color]);
-      const customItemsFunction = (data, hoveredIndex) => {
-        if (hoveredIndex > -1) {
-          const { color, label, values } = data[0];
-          return [
-            {
-              color,
-              label,
-              value: `${values[hoveredIndex].value ?? 0} dogs`,
-            },
-          ];
-        }
-        return [];
-      };
-      return { args, customItemsFunction, computedColor, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(customTooltipExample),
+    render: args => ({
+        components: { LumeLineChart, LumeTooltip },
+        setup() {
+            const computedColor = computed(() => Colors[args.color]);
+            const customItemsFunction = (data, hoveredIndex) => {
+                if (hoveredIndex > -1) {
+                    const { color, label, values } = data[0];
+                    return [
+                        {
+                            color,
+                            label,
+                            value: `${values[hoveredIndex].value ?? 0} dogs`,
+                        },
+                    ];
+                }
+                return [];
+            };
+            return { args, customItemsFunction, computedColor, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate}>
       <template #tooltip="{ opened, data, hoveredIndex, targetElement }">
         <lume-tooltip :opened="opened" :items="customItemsFunction(data, hoveredIndex)" :target-element="targetElement" position="top"/>
@@ -221,13 +218,13 @@ export const CustomTooltip: Story = {
 };
 
 export const Empty: Story = {
-  parameters: storybookDocsParameter(emptyExample),
-  render: (args) => ({
-    components: { LumeLineChart },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(emptyExample),
+    render: args => ({
+        components: { LumeLineChart },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
     <lume-line-chart v-bind="args" ${actionEventHandlerTemplate} />
 </div>`,
     }),
