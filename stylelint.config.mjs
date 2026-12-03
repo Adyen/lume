@@ -12,7 +12,7 @@ const allowedNestedSelectors =
 
 export default {
     extends: ['stylelint-config-recommended', 'stylelint-config-standard', 'stylelint-config-sass-guidelines'],
-    ignoreFiles: ['**/dist/**', '**/coverage/**', '**/node_modules/**', 'storybook/**'],
+    ignoreFiles: ['**/dist/**', '**/coverage/**', '**/node_modules/**', '**/storybook-static/**', 'storybook/**'],
     plugins: ['stylelint-declaration-strict-value', 'stylelint-order', 'stylelint-scss'],
     rules: {
         'function-no-unknown': [

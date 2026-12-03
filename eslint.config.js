@@ -212,6 +212,7 @@ export default tseslint.config([
         '**/node_modules/',
         '**/node-compile-cache/',
         '**/@types/',
+        '**/storybook-static/',
         'storybook/',
         'pnpm-lock.yaml',
         '.prettierignore',
