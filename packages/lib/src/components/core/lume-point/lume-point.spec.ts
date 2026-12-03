@@ -1,77 +1,66 @@
-import { mount } from '@vue/test-utils';
+import { fireEvent } from '@testing-library/vue';
 
 import LumePoint from '@/components/core/lume-point';
 
+import { renderChart } from '@test/unit/render-chart';
+
 const props = { x: 50, y: 50 };
 
-document.body.innerHTML = `<svg id="root"></svg>`; // prevent no SVG parent console.warn
-
-describe('chart-container.vue', () => {
-    const svg = document.getElementById('root');
-
+describe('lume-point.vue', () => {
     test('mounts component', () => {
-        const wrapper = mount(LumePoint, { attachTo: svg, props });
+        const { container } = renderChart(LumePoint, { svg: true, props });
 
-        const el = wrapper.find('[data-j-point]');
-        expect(el.exists()).toBeTruthy();
+        expect(container.querySelector('[data-j-point]')).not.toBeNull();
     });
 
     test('mounts component with active set to true', () => {
         const defaultRadius = '4';
-        const active = true;
-        const wrapper = mount(LumePoint, {
-            attachTo: svg,
-            props: { ...props, active },
+        const { container } = renderChart(LumePoint, {
+            svg: true,
+            props: { ...props, active: true },
         });
 
-        const el = wrapper.find('[data-j-point]');
-        expect(el.attributes()['r']).toEqual(defaultRadius);
+        expect(container.querySelector('[data-j-point]').getAttribute('r')).toEqual(defaultRadius);
     });
 
     test('mounts component with visible set to true', () => {
         const visibleRadius = '3';
-        const wrapper = mount(LumePoint, {
-            attachTo: svg,
+        const { container } = renderChart(LumePoint, {
+            svg: true,
             props: { ...props, visible: true },
         });
 
-        const el = wrapper.find('[data-j-point]');
-        expect(el.attributes()['r']).toEqual(visibleRadius);
+        expect(container.querySelector('[data-j-point]').getAttribute('r')).toEqual(visibleRadius);
     });
 
-    test('mounts component with active set to true and default radius', () => {
+    test('mounts component with active set to true and custom radius', () => {
         const radius = 10;
-        const active = true;
-        const wrapper = mount(LumePoint, {
-            attachTo: svg,
-            props: { ...props, radius, active },
+        const { container } = renderChart(LumePoint, {
+            svg: true,
+            props: { ...props, radius, active: true },
         });
 
-        const el = wrapper.find('[data-j-point]');
-        expect(el.attributes()['r']).toEqual(radius.toString());
+        expect(container.querySelector('[data-j-point]').getAttribute('r')).toEqual(radius.toString());
     });
 
     test('mounts component with custom color', () => {
         const color = '02';
-        const wrapper = mount(LumePoint, {
-            attachTo: svg,
+        const { container } = renderChart(LumePoint, {
+            svg: true,
             props: { ...props, color },
         });
 
-        const el = wrapper.find('[data-j-point]');
-        expect(el.classes().includes(`lume-stroke--${color}`)).toBe(true);
+        expect(container.querySelector('[data-j-point]').classList.contains(`lume-stroke--${color}`)).toBe(true);
     });
 
     describe('Events API', () => {
         it('should dispatch `click` if user clicks the point circle', async () => {
-            const wrapper = mount(LumePoint, { attachTo: svg, props });
+            const { container, emitted } = renderChart(LumePoint, { svg: true, props });
 
-            const circle = wrapper.find('circle.lume-point');
+            await fireEvent.click(container.querySelector('circle.lume-point'));
 
-            await circle.trigger('click');
-
-            expect(wrapper.emitted()).toHaveProperty('click');
-            expect(wrapper.emitted().click).toHaveLength(1);
+            expect(emitted()).toHaveProperty('click');
+            expect(emitted().click).toHaveLength(1);
         });
     });
 });

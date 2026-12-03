@@ -1,13 +1,14 @@
-import { mount, type VueWrapper } from '@vue/test-utils';
+import { nextTick } from 'vue';
+import { fireEvent } from '@testing-library/vue';
 import { scaleBand, scaleLinear } from 'd3';
 
 import LumeAxis from './lume-axis.vue';
 
+import { renderChart } from '@test/unit/render-chart';
 import { labels } from '@test/unit/mock-data';
 
 import { type Scale } from '@/composables/scales';
 import { AXIS_GHOST_PADDING } from '@/utils/constants';
-import { nextTick } from 'vue';
 
 import { yOptions } from './defaults';
 
@@ -18,22 +19,23 @@ const scale: Scale = scaleBand<number>()
 
 describe('lume-axis.vue', () => {
     test('mounts component and sets prop values', () => {
-        const wrapper = mount(LumeAxis, {
+        const { container, emitted } = renderChart(LumeAxis, {
+            svg: true,
             props: {
                 scale,
             },
         });
 
-        const el = wrapper.find('[data-j-axis]');
-        expect(el.exists()).toBeTruthy();
-        const ticks = wrapper.findAll('[data-j-axis__tick]');
-        expect(el.exists()).toBeTruthy();
+        const el = container.querySelector('[data-j-axis]');
+        expect(el).not.toBeNull();
+        const ticks = container.querySelectorAll('[data-j-axis__tick]');
         expect(ticks).toHaveLength(7);
-        expect(wrapper.emitted('mouseover')).toBeFalsy();
+        expect(emitted().mouseover).toBeFalsy();
     });
 
     test('mounts component and sets custom value for skip option to false', () => {
-        const wrapper = mount(LumeAxis, {
+        const { container } = renderChart(LumeAxis, {
+            svg: true,
             props: {
                 scale,
                 options: { skip: false },
@@ -41,13 +43,16 @@ describe('lume-axis.vue', () => {
         });
 
         expect(
-            wrapper.findAll('[data-j-axis__tick]').filter(record => record.classes().includes('axis__tick--hidden'))
+            Array.from(container.querySelectorAll('[data-j-axis__tick]')).filter(record =>
+                record.classList.contains('axis__tick--hidden')
+            )
         ).toHaveLength(0);
     });
 
     test('mounts component and sets custom value for skip option to 2', async () => {
         const skip = 2;
-        const wrapper = mount(LumeAxis, {
+        const { container } = renderChart(LumeAxis, {
+            svg: true,
             props: {
                 scale,
                 options: { skip },
@@ -57,7 +62,9 @@ describe('lume-axis.vue', () => {
         await nextTick();
 
         expect(
-            wrapper.findAll('[data-j-axis__tick]').filter(record => record.classes().includes('axis__tick--hidden'))
+            Array.from(container.querySelectorAll('[data-j-axis__tick]')).filter(record =>
+                record.classList.contains('axis__tick--hidden')
+            )
         ).toHaveLength(Math.ceil(labels.length / skip));
     });
 
@@ -66,8 +73,10 @@ describe('lume-axis.vue', () => {
         const yLinearScale = scaleLinear().domain([0, 1000]).range([300, 0]);
         const yBandScale = scaleBand<string>().domain(['A', 'Bbbb', 'Cc']).range([0, 300]);
 
-        const getLabels = (wrapper: VueWrapper) => wrapper.findAll('[data-j-axis__tick] .axis__label');
-        const getGhosts = (wrapper: VueWrapper) => wrapper.findAll('[data-j-axis__tick] .axis__ghost');
+        const getLabels = (container: Element) =>
+            Array.from(container.querySelectorAll('[data-j-axis__tick] .axis__label'));
+        const getGhosts = (container: Element) =>
+            Array.from(container.querySelectorAll('[data-j-axis__tick] .axis__ghost'));
 
         // jsdom doesn't implement SVG text measurement
         beforeAll(() => {
@@ -83,15 +92,16 @@ describe('lume-axis.vue', () => {
         });
 
         test('right-aligns y axis labels by default', async () => {
-            const wrapper = mount(LumeAxis, {
+            const { container } = renderChart(LumeAxis, {
+                svg: true,
                 props: { scale: yLinearScale, type: 'y' },
             });
 
             await nextTick();
 
-            getLabels(wrapper).forEach(label => {
-                expect(label.attributes('text-anchor')).toBe('end');
-                expect(label.attributes('x')).toBe(String(-yOptions.tickPadding));
+            getLabels(container).forEach(label => {
+                expect(label.getAttribute('text-anchor')).toBe('end');
+                expect(label.getAttribute('x')).toBe(String(-yOptions.tickPadding));
             });
         });
 
@@ -100,7 +110,8 @@ describe('lume-axis.vue', () => {
             ['band', yBandScale, 'Bbbb'],
         ])('left-aligns %s y axis labels on the widest label with tickAlign: start', async (_, yScale, widestLabel) => {
             const tickPadding = 8;
-            const wrapper = mount(LumeAxis, {
+            const { container } = renderChart(LumeAxis, {
+                svg: true,
                 props: {
                     scale: yScale as Scale,
                     type: 'y',
@@ -111,66 +122,67 @@ describe('lume-axis.vue', () => {
             await nextTick();
 
             const maxLabelWidth = widestLabel.length * CHAR_WIDTH;
-            const renderedLabels = getLabels(wrapper);
+            const renderedLabels = getLabels(container);
 
             expect(renderedLabels.length).toBeGreaterThan(1);
             renderedLabels.forEach(label => {
-                expect(label.attributes('text-anchor')).toBe('start');
-                expect(label.attributes('x')).toBe(String(-(maxLabelWidth + tickPadding)));
+                expect(label.getAttribute('text-anchor')).toBe('start');
+                expect(label.getAttribute('x')).toBe(String(-(maxLabelWidth + tickPadding)));
             });
 
             const ghostWidth = maxLabelWidth + tickPadding + AXIS_GHOST_PADDING;
-            getGhosts(wrapper).forEach(ghost => {
-                expect(ghost.attributes('x')).toBe(String(-ghostWidth));
-                expect(ghost.attributes('width')).toBe(String(ghostWidth));
+            getGhosts(container).forEach(ghost => {
+                expect(ghost.getAttribute('x')).toBe(String(-ghostWidth));
+                expect(ghost.getAttribute('width')).toBe(String(ghostWidth));
             });
         });
 
         test('ignores tickAlign on x axes', async () => {
-            const wrapper = mount(LumeAxis, {
+            const { container } = renderChart(LumeAxis, {
+                svg: true,
                 props: { scale, type: 'x', options: { tickAlign: 'start' } },
             });
 
             await nextTick();
 
-            getLabels(wrapper).forEach(label => {
-                expect(label.attributes('text-anchor')).toBe('middle');
+            getLabels(container).forEach(label => {
+                expect(label.getAttribute('text-anchor')).toBe('middle');
             });
         });
     });
 
     describe('Events API', () => {
         it('should dispatch `click` if user clicks an axis tick', async () => {
-            const wrapper = mount(LumeAxis, { props: { scale } });
+            const { container, emitted } = renderChart(LumeAxis, { svg: true, props: { scale } });
 
-            const ticks = wrapper.findAll('[data-j-axis__tick=""]');
+            const ticks = container.querySelectorAll('[data-j-axis__tick=""]');
 
-            await ticks[0].trigger('click');
-            await ticks[3].trigger('click');
+            await fireEvent.click(ticks[0]);
+            await fireEvent.click(ticks[3]);
 
-            expect(wrapper.emitted()).toHaveProperty('click');
-            expect(wrapper.emitted().click).toHaveLength(2);
+            expect(emitted()).toHaveProperty('click');
+            expect(emitted().click).toHaveLength(2);
         });
 
         it('should dispatch `mouseenter` if user mouses over an axis tick', async () => {
-            const wrapper = mount(LumeAxis, { props: { scale } });
+            const { container, emitted } = renderChart(LumeAxis, { svg: true, props: { scale } });
 
-            const ticks = wrapper.findAll('[data-j-axis__tick=""]');
+            const ticks = container.querySelectorAll('[data-j-axis__tick=""]');
 
-            await ticks[0].trigger('mouseenter');
-            await ticks[3].trigger('mouseenter');
+            await fireEvent.mouseEnter(ticks[0]);
+            await fireEvent.mouseEnter(ticks[3]);
 
-            expect(wrapper.emitted()).toHaveProperty('mouseenter');
-            expect(wrapper.emitted().mouseenter).toHaveLength(2);
+            expect(emitted()).toHaveProperty('mouseenter');
+            expect(emitted().mouseenter).toHaveLength(2);
         });
 
         it('should dispatch `mouseleave` if user moves mouse away from an axis', async () => {
-            const wrapper = mount(LumeAxis, { props: { scale } });
+            const { container, emitted } = renderChart(LumeAxis, { svg: true, props: { scale } });
 
-            await wrapper.trigger('mouseleave');
+            await fireEvent.mouseLeave(container.querySelector('[data-j-axis]'));
 
-            expect(wrapper.emitted()).toHaveProperty('mouseleave');
-            expect(wrapper.emitted().mouseleave).toHaveLength(1);
+            expect(emitted()).toHaveProperty('mouseleave');
+            expect(emitted().mouseleave).toHaveLength(1);
         });
     });
 });

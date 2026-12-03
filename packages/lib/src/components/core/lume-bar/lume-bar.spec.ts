@@ -1,7 +1,8 @@
-import { nextTick } from 'vue';
-import { mount } from '@vue/test-utils';
+import { fireEvent } from '@testing-library/vue';
 
 import LumeBar from './lume-bar.vue';
+
+import { renderChart } from '@test/unit/render-chart';
 
 const width = 100;
 const height = 100;
@@ -17,123 +18,110 @@ const defaultProps = {
     classList,
 };
 
-document.body.innerHTML = `<svg id="root"></svg>`; // prevent no SVG parent console.warn
-
 describe('lume-bar.vue', () => {
-    const svg = document.getElementById('root');
-
     test('mounts component and sets prop values', () => {
-        const wrapper = mount(LumeBar, { attachTo: svg, props: defaultProps });
+        const { container } = renderChart(LumeBar, { svg: true, props: defaultProps });
 
-        const el = wrapper.find('[data-j-bar]');
-        expect(el.exists()).toBeTruthy();
-        expect(el.attributes()['width']).toEqual(width.toString());
-        expect(el.attributes()['height']).toEqual(width.toString());
-        expect(el.attributes()['x']).toEqual('0');
-        expect(el.attributes()['y']).toEqual('0');
-        expect(el.classes().includes(classList)).toBeTruthy();
-        expect(el.classes().includes(transitionHeightClass)).toBeFalsy();
-        expect(el.classes().includes(fadeClass)).toBeFalsy();
+        const el = container.querySelector('[data-j-bar]');
+        expect(el).not.toBeNull();
+        expect(el.getAttribute('width')).toEqual(width.toString());
+        expect(el.getAttribute('height')).toEqual(height.toString());
+        expect(el.getAttribute('x')).toEqual('0');
+        expect(el.getAttribute('y')).toEqual('0');
+        expect(el.classList.contains(classList)).toBe(true);
+        expect(el.classList.contains(transitionHeightClass)).toBe(false);
+        expect(el.classList.contains(fadeClass)).toBe(false);
     });
 
     test('mounts component and sets custom x and y prop values', () => {
         const x = 48;
         const y = 52;
 
-        const wrapper = mount(LumeBar, {
-            attachTo: svg,
+        const { container } = renderChart(LumeBar, {
+            svg: true,
             props: { ...defaultProps, x, y },
         });
 
-        const el = wrapper.find('[data-j-bar]');
-        expect(el.attributes()['x']).toEqual(x.toString());
-        expect(el.attributes()['y']).toEqual(y.toString());
+        const el = container.querySelector('[data-j-bar]');
+        expect(el.getAttribute('x')).toEqual(x.toString());
+        expect(el.getAttribute('y')).toEqual(y.toString());
     });
 
     test('mounts component and sets custom width and height prop values', () => {
         const customWidth = 0.7;
         const customHeight = 0.7;
 
-        const wrapper = mount(LumeBar, {
-            attachTo: svg,
+        const { container } = renderChart(LumeBar, {
+            svg: true,
             props: { ...defaultProps, width: customWidth, height: customHeight },
         });
 
-        const el = wrapper.find('[data-j-bar]');
-        expect(el.attributes()['width']).toEqual('1');
-        expect(el.attributes()['height']).toEqual('1');
+        const el = container.querySelector('[data-j-bar]');
+        expect(el.getAttribute('width')).toEqual('1');
+        expect(el.getAttribute('height')).toEqual('1');
     });
 
     test('mounts component and sets custom isFaded and animate prop values', () => {
-        const wrapper = mount(LumeBar, {
-            attachTo: svg,
+        const { container } = renderChart(LumeBar, {
+            svg: true,
             props: { ...defaultProps, isFaded: true, transition: false },
         });
 
-        const el = wrapper.find('[data-j-bar]');
-        expect(el.classes().includes(transitionHeightClass)).toBeFalsy();
-        expect(el.classes().includes(fadeClass)).toBeTruthy();
+        const el = container.querySelector('[data-j-bar]');
+        expect(el.classList.contains(transitionHeightClass)).toBe(false);
+        expect(el.classList.contains(fadeClass)).toBe(true);
     });
 
     test('mounts with negative class when isNegative prop is true', () => {
-        const wrapper = mount(LumeBar, {
-            attachTo: svg,
+        const { container } = renderChart(LumeBar, {
+            svg: true,
             props: { ...defaultProps, isNegative: true },
         });
 
-        const el = wrapper.find('[data-j-bar]');
-        expect(el.classes().includes(negativeClass)).toBeTruthy();
+        const el = container.querySelector('[data-j-bar]');
+        expect(el.classList.contains(negativeClass)).toBe(true);
     });
 
     test('mounts with transition class when transition prop is valid', async () => {
-        const wrapper = mount(LumeBar, {
-            attachTo: svg,
+        const { container, updateProps } = renderChart(LumeBar, {
+            svg: true,
             props: { ...defaultProps, transition: 'height' },
         });
 
-        const el = wrapper.find('[data-j-bar]');
+        const el = container.querySelector('[data-j-bar]');
+        expect(el.classList.contains(transitionHeightClass)).toBe(true);
 
-        expect(el.classes().includes(transitionHeightClass)).toBeTruthy();
+        await updateProps({ transition: 'width' });
 
-        wrapper.setProps({ transition: 'width' });
-
-        await nextTick();
-
-        expect(el.classes().includes(transitionWidthClass)).toBeTruthy();
+        expect(el.classList.contains(transitionWidthClass)).toBe(true);
     });
 
     describe('Events API', () => {
         it('should dispatch `click` if user clicks the bar rectangle', async () => {
-            const wrapper = mount(LumeBar, { attachTo: svg, props: defaultProps });
+            const { container, emitted } = renderChart(LumeBar, { svg: true, props: defaultProps });
 
-            const rect = wrapper.find('rect.lume-bar');
+            await fireEvent.click(container.querySelector('rect.lume-bar'));
 
-            await rect.trigger('click');
-
-            expect(wrapper.emitted()).toHaveProperty('click');
-            expect(wrapper.emitted().click).toHaveLength(1);
+            expect(emitted()).toHaveProperty('click');
+            expect(emitted().click).toHaveLength(1);
         });
 
         it('should dispatch `mouseover` if user mouses over the bar rectangle', async () => {
-            const wrapper = mount(LumeBar, { attachTo: svg, props: defaultProps });
+            const { container, emitted } = renderChart(LumeBar, { svg: true, props: defaultProps });
 
-            const rect = wrapper.find('rect.lume-bar');
+            await fireEvent.mouseOver(container.querySelector('rect.lume-bar'));
 
-            await rect.trigger('mouseover');
-
-            expect(wrapper.emitted()).toHaveProperty('mouseover');
-            expect(wrapper.emitted().mouseover).toHaveLength(1);
+            expect(emitted()).toHaveProperty('mouseover');
+            expect(emitted().mouseover).toHaveLength(1);
         });
 
         it('should dispatch `mouseleave` if user moves mouse away from the bar rectangle', async () => {
-            const wrapper = mount(LumeBar, { attachTo: svg, props: defaultProps });
+            const { container, emitted } = renderChart(LumeBar, { svg: true, props: defaultProps });
 
-            const rect = wrapper.find('rect.lume-bar');
+            await fireEvent.mouseLeave(container.querySelector('rect.lume-bar'));
 
-            await rect.trigger('mouseleave');
-
-            expect(wrapper.emitted()).toHaveProperty('mouseleave');
-            expect(wrapper.emitted().mouseleave).toHaveLength(1);
+            expect(emitted()).toHaveProperty('mouseleave');
+            expect(emitted().mouseleave).toHaveLength(1);
         });
     });
 });

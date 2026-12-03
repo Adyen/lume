@@ -1,6 +1,8 @@
-import { mount } from '@vue/test-utils';
+import { fireEvent } from '@testing-library/vue';
 
 import LumeTooltip from './lume-tooltip.vue';
+
+import { renderChart } from '@test/unit/render-chart';
 
 const title = 'My title';
 const mockElement = document.createElement('div');
@@ -25,83 +27,84 @@ const defaultProps = {
 
 describe('tooltip.vue', () => {
     test('mounts component and sets prop values', () => {
-        const wrapper = mount(LumeTooltip, { props: defaultProps });
+        const { container } = renderChart(LumeTooltip, { props: defaultProps });
 
-        const el = wrapper.find('[data-j-tooltip]');
-        expect(el.exists()).toBeTruthy();
-        expect(el.find('[data-j-tooltip__title]').exists()).toBeFalsy();
+        const el = container.querySelector('[data-j-tooltip]');
+        expect(el).not.toBeNull();
+        expect(el.querySelector('[data-j-tooltip__title]')).toBeNull();
     });
 
     test('mounts component and sets custom title prop', () => {
-        const wrapper = mount(LumeTooltip, { props: { title, ...defaultProps } });
+        const { container } = renderChart(LumeTooltip, { props: { title, ...defaultProps } });
 
-        const el = wrapper.find('[data-j-tooltip__title]');
-        expect(el.exists()).toBeTruthy();
-        expect(el.text()).toEqual(title);
+        const el = container.querySelector('[data-j-tooltip__title]');
+        expect(el).not.toBeNull();
+        expect(el.textContent.trim()).toEqual(title);
     });
 
     test('mounts component and shows list of items', () => {
-        const wrapper = mount(LumeTooltip, { props: defaultProps });
+        const { container } = renderChart(LumeTooltip, { props: defaultProps });
 
-        const el = wrapper.find('[data-j-tooltip__item]');
-        expect(el.exists()).toBeTruthy();
+        const el = container.querySelector('[data-j-tooltip__item]');
+        expect(el).not.toBeNull();
         expect(
-            el.find('[data-j-tooltip__item__symbol]').classes().includes(`lume-background-color--${item1.color}`)
-        ).toBeTruthy();
-        expect(el.find('[data-j-tooltip__item__label]').text()).toEqual(item1.label);
-        expect(el.find('[data-j-tooltip__item__value]').text()).toEqual(item1.value);
+            el
+                .querySelector('[data-j-tooltip__item__symbol]')
+                .classList.contains(`lume-background-color--${item1.color}`)
+        ).toBe(true);
+        expect(el.querySelector('[data-j-tooltip__item__label]').textContent.trim()).toEqual(item1.label);
+        expect(el.querySelector('[data-j-tooltip__item__value]').textContent.trim()).toEqual(item1.value);
     });
 
     describe('summary item', () => {
         test('mount component with summary item from items array', () => {
-            const wrapper = mount(LumeTooltip, {
+            const { container } = renderChart(LumeTooltip, {
                 props: {
                     ...defaultProps,
                     items: [{ ...item1, isSummary: true }, item1],
                 },
             });
 
-            const el = wrapper.find('[data-j-tooltip__summary-item]');
-            expect(el.exists()).toBeTruthy();
+            expect(container.querySelector('[data-j-tooltip__summary-item]')).not.toBeNull();
         });
 
         test('mount component with summary item from options', () => {
-            const wrapper = mount(LumeTooltip, {
+            const { container } = renderChart(LumeTooltip, {
                 props: {
                     ...defaultProps,
                     options: { summary: 'test summary' },
                 },
             });
 
-            const el = wrapper.find('[data-j-tooltip__summary-item]');
-            expect(el.exists()).toBeTruthy();
+            expect(container.querySelector('[data-j-tooltip__summary-item]')).not.toBeNull();
         });
 
         test('mount component with summary item from property', () => {
-            const wrapper = mount(LumeTooltip, {
+            const { container } = renderChart(LumeTooltip, {
                 props: {
                     ...defaultProps,
                     summary: 'test summary',
                 },
             });
 
-            const el = wrapper.find('[data-j-tooltip__summary-item]');
-            expect(el.exists()).toBeTruthy();
+            expect(container.querySelector('[data-j-tooltip__summary-item]')).not.toBeNull();
         });
 
         test('mounts component with inverse tooltip items', () => {
-            const wrapper = mount(LumeTooltip, {
+            const { container } = renderChart(LumeTooltip, {
                 props: { ...defaultProps, inverse: true },
             });
 
-            const items = wrapper.findAll('.lume-tooltip__item');
+            const items = container.querySelectorAll('.lume-tooltip__item');
+            const label = items[0].querySelector('[data-j-tooltip__item__label]').textContent.trim();
+            const value = items[0].querySelector('[data-j-tooltip__item__value]').textContent.trim();
 
-            expect(items[0].text()).toBe(item2.label + item2.value);
+            expect(label + value).toBe(item2.label + item2.value);
         });
 
         describe('should format title according to options', () => {
             it('should format title with format string', () => {
-                const wrapper = mount(LumeTooltip, {
+                const { container } = renderChart(LumeTooltip, {
                     props: {
                         title: 1234,
                         items: [item1],
@@ -111,12 +114,13 @@ describe('tooltip.vue', () => {
                     },
                 });
 
-                const titleEl = wrapper.find('[data-j-tooltip__title=""]');
+                const titleEl = container.querySelector('[data-j-tooltip__title=""]');
 
-                expect(titleEl.text()).toBe('1.234k');
+                expect(titleEl.textContent.trim()).toBe('1.234k');
             });
+
             it('should format title with to function', () => {
-                const wrapper = mount(LumeTooltip, {
+                const { container } = renderChart(LumeTooltip, {
                     props: {
                         title,
                         items: [item1],
@@ -126,52 +130,52 @@ describe('tooltip.vue', () => {
                     },
                 });
 
-                const titleEl = wrapper.find('[data-j-tooltip__title=""]');
+                const titleEl = container.querySelector('[data-j-tooltip__title=""]');
 
-                expect(titleEl.text()).toBe('My title!');
+                expect(titleEl.textContent.trim()).toBe('My title!');
             });
         });
     });
 
     describe('Events API', () => {
         it('should dispatch `opened` when tooltip is initially displayed', () => {
-            const wrapper = mount(LumeTooltip, { props: defaultProps });
+            const { emitted } = renderChart(LumeTooltip, { props: defaultProps });
 
-            expect(wrapper.emitted()).toHaveProperty('opened');
-            expect(wrapper.emitted().opened).toHaveLength(1);
+            expect(emitted()).toHaveProperty('opened');
+            expect(emitted().opened).toHaveLength(1);
         });
 
         it('should dispatch `moved` when tooltip `targetElement` changes', async () => {
-            const wrapper = mount(LumeTooltip, { props: defaultProps });
+            const { emitted, updateProps } = renderChart(LumeTooltip, { props: defaultProps });
 
-            await wrapper.setProps({ targetElement: document.createElement('div') });
+            await updateProps({ targetElement: document.createElement('div') });
 
-            expect(wrapper.emitted()).toHaveProperty('moved');
-            expect(wrapper.emitted().moved).toHaveLength(1);
+            expect(emitted()).toHaveProperty('moved');
+            expect(emitted().moved).toHaveLength(1);
         });
 
         it('should dispatch `closed` when tooltip is destroyed', () => {
-            const wrapper = mount(LumeTooltip, { props: defaultProps });
+            const { emitted, unmount } = renderChart(LumeTooltip, { props: defaultProps });
 
-            wrapper.unmount();
+            unmount();
 
-            expect(wrapper.emitted()).toHaveProperty('closed');
-            expect(wrapper.emitted().closed).toHaveLength(1);
+            expect(emitted()).toHaveProperty('closed');
+            expect(emitted().closed).toHaveLength(1);
         });
 
         it('should dispatch `tooltip-mouseenter` when cursor enters nd `tooltip-mouseleave` when cursor leaves the tooltip', async () => {
-            const wrapper = mount(LumeTooltip, { props: defaultProps });
+            const { container, emitted, updateProps } = renderChart(LumeTooltip, { props: defaultProps });
 
-            await wrapper.setProps({ targetElement: document.createElement('div') });
+            await updateProps({ targetElement: document.createElement('div') });
 
-            const el = wrapper.find('[data-j-tooltip]');
-            expect(el.exists()).toBeTruthy();
+            const el = container.querySelector('[data-j-tooltip]');
+            expect(el).not.toBeNull();
 
-            await el.trigger('mouseenter');
-            expect(wrapper.emitted()).toHaveProperty('tooltip-mouseenter');
+            await fireEvent.mouseEnter(el);
+            expect(emitted()).toHaveProperty('tooltip-mouseenter');
 
-            await el.trigger('mouseleave');
-            expect(wrapper.emitted()).toHaveProperty('tooltip-mouseleave');
+            await fireEvent.mouseLeave(el);
+            expect(emitted()).toHaveProperty('tooltip-mouseleave');
         });
     });
 });

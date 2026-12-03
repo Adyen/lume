@@ -10,6 +10,7 @@ node_modules/
 storybook/
 storybook-static/
 test/coverage
+packages/vue2/test/
 packages/vue3/test/
 
 package-lock.json
