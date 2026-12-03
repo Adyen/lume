@@ -102,7 +102,7 @@ function IframeResizer() {
     };
 }
 
-export default () => (Story) => {
-  IframeResizer().create();
-  return Story();
+export default () => Story => {
+    IframeResizer().create();
+    return Story();
 };

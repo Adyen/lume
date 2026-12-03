@@ -31,12 +31,12 @@ export default {
 };
 
 export const CustomTooltipElement = {
-  render: (args) => ({
-    components: { LumeChart, LumeLineGroup, CustomTooltip },
-    setup() {
-      return { args };
-    },
-    template: `
+    render: args => ({
+        components: { LumeChart, LumeLineGroup, CustomTooltip },
+        setup() {
+            return { args };
+        },
+        template: `
     <div :style="{ width: args.width + 'px', height: args.height + 'px' }">
       <lume-chart v-bind="args">
         <template #groups="props">
@@ -48,16 +48,16 @@ export const CustomTooltipElement = {
       </lume-chart>
     </div>
     `,
-  }),
+    }),
 };
 
 export const CustomTooltipContent = {
-  render: (args) => ({
-    components: { LumeChart, LumeLineGroup, CustomTooltip },
-    setup() {
-      return { args };
-    },
-    template: `
+    render: args => ({
+        components: { LumeChart, LumeLineGroup, CustomTooltip },
+        setup() {
+            return { args };
+        },
+        template: `
     <div :style="{ width: args.width + 'px', height: args.height + 'px' }">
       <lume-chart v-bind="args">
         <template #groups="props">
@@ -69,32 +69,31 @@ export const CustomTooltipContent = {
       </lume-chart>
     </div>
     `,
-  }),
-  args: {
-    options: {
-      ...defaultOptions,
-      tooltipOptions: { position: 'right-end' },
+    }),
+    args: {
+        options: {
+            ...defaultOptions,
+            tooltipOptions: { position: 'right-end' },
+        },
     },
-  },
 };
 
 export const CustomTooltipContentWithSlots = {
-  render: (args) => ({
-    components: {
-      LumeChart,
-      LumeLineGroup,
-      LumeTooltip,
-      LumeTooltipTitle,
-      LumeTooltipSummary,
-      LumeTooltipItem,
-    },
-    setup() {
-      const isPositive = (value: number) => value > 25;
-      const getPercentage = (value: number) =>
-        `${Math.round((25 / value + Number.EPSILON) * 100) / 100} %`;
-      return { args, getPercentage, isPositive };
-    },
-    template: `
+    render: args => ({
+        components: {
+            LumeChart,
+            LumeLineGroup,
+            LumeTooltip,
+            LumeTooltipTitle,
+            LumeTooltipSummary,
+            LumeTooltipItem,
+        },
+        setup() {
+            const isPositive = (value: number) => value > 25;
+            const getPercentage = (value: number) => `${Math.round((25 / value + Number.EPSILON) * 100) / 100} %`;
+            return { args, getPercentage, isPositive };
+        },
+        template: `
     <div :style="{ width: args.width + 'px', height: args.height + 'px' }">
       <lume-chart v-bind="args">
         <template #groups="props">
@@ -127,10 +126,10 @@ export const CustomTooltipContentWithSlots = {
       </lume-chart>
     </div>
     `,
-  }),
-  args: {
-    options: {
-      ...defaultOptions,
+    }),
+    args: {
+        options: {
+            ...defaultOptions,
+        },
     },
-  },
 };

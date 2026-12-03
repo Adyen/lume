@@ -71,20 +71,17 @@
                 height: 200,
             };
 
-    const scale = computed(() =>
-      scaleTime()
-        .rangeRound([0, containerSize.width])
-        .domain([new Date(startDate.value), new Date(endDate.value)])
-        .nice()
-    );
+            const scale = computed(() =>
+                scaleTime()
+                    .rangeRound([0, containerSize.width])
+                    .domain([new Date(startDate.value), new Date(endDate.value)])
+                    .nice()
+            );
 
-    const tickRefs = computed(
-      () =>
-        ghostLabels.value?.map((el: SVGTextElement) => ({ ref: el })) ?? null
-    );
-    const skipOptions = computed(() => ({ skip: props.skipNumber }));
+            const tickRefs = computed(() => ghostLabels.value?.map((el: SVGTextElement) => ({ ref: el })) ?? null);
+            const skipOptions = computed(() => ({ skip: props.skipNumber }));
 
-    const { showTick } = useSkip(scale, tickRefs, skipOptions);
+            const { showTick } = useSkip(scale, tickRefs, skipOptions);
 
             function handleMouseover(index: number) {
                 hoveredIndex.value = index;

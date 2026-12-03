@@ -28,15 +28,15 @@ export default {
 };
 
 export const Basic = {
-  render: (args) => ({
-    components: { BarSparkline },
-    setup() {
-      return { args };
-    },
-    template: `
+    render: args => ({
+        components: { BarSparkline },
+        setup() {
+            return { args };
+        },
+        template: `
       <div :style="{ height: args.height + 'px' }">
         <bar-sparkline v-bind="args" />
       </div>
     `,
-  }),
+    }),
 };

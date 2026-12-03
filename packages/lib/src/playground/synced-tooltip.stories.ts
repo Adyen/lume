@@ -38,21 +38,21 @@ export default meta;
 type Story = StoryObj<typeof LumeBarChart>;
 
 export const Basic: Story = {
-  render: (args) => ({
-    components: { LumeBarChart },
-    setup() {
-      const containerStyle = {
-        width: '480px',
-        height: '320px',
-        padding: '16px',
-        border: '1px solid var(--lume-color--grey-20)',
-        borderRadius: '8px',
-        overflow: 'hidden',
-      };
-      const hoveredIndex = ref(-1);
-      return { args, containerStyle, hoveredIndex };
-    },
-    template: `
+    render: args => ({
+        components: { LumeBarChart },
+        setup() {
+            const containerStyle = {
+                width: '480px',
+                height: '320px',
+                padding: '16px',
+                border: '1px solid var(--lume-color--grey-20)',
+                borderRadius: '8px',
+                overflow: 'hidden',
+            };
+            const hoveredIndex = ref(-1);
+            return { args, containerStyle, hoveredIndex };
+        },
+        template: `
     <div>
       <div :style="containerStyle" style="margin-bottom: 16px">
       <lume-bar-chart

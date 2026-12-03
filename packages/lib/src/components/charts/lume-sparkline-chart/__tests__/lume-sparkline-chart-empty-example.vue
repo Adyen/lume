@@ -1,15 +1,12 @@
 <template>
-  <div style="width: 300px; height: 80px">
-    <lume-sparkline-chart
-      :data="data"
-      :labels="labels"
-    />
-  </div>
+    <div style="height: 80px; width: 300px">
+        <lume-sparkline-chart :data="data" :labels="labels" />
+    </div>
 </template>
 
 <script setup lang="ts">
-import { LumeSparklineChart } from '@adyen/lume';
+    import { LumeSparklineChart } from '@adyen/lume';
 
-const data = [];
-const labels = [];
+    const data = [];
+    const labels = [];
 </script>

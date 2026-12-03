@@ -4,11 +4,13 @@ import { Meta } from '@storybook/blocks';
 
 # Lume chart
 
-The `lume-chart` component is the base component for all charts in Lume. It implements generic chart layout, sizing, axes, legend, and tooltip features, and exposes slots so you can compose custom visualizations.
+The `lume-chart` component is the base component for all charts in Lume. It implements generic chart layout, sizing,
+axes, legend, and tooltip features, and exposes slots so you can compose custom visualizations.
 
 ## Slots
 
-All slots except `groups` have fallback content. The `groups` slot **must** contain at least one element (such as `lume-bar-group` or `lume-line-group`) to display data.
+All slots except `groups` have fallback content. The `groups` slot **must** contain at least one element (such as
+`lume-bar-group` or `lume-line-group`) to display data.
 
 - `controls` - chart controls on the top-right of the header
 - `legend` - chart legend on the top-right of the header, below `controls`
@@ -69,7 +71,9 @@ No props.
 | `handleMouseEnter` | `() => void`              | Call when the cursor enters a custom tooltip with `withPointerEvents: true`.                                                       |
 | `handleMouseLeave` | `() => void`              | Call when the cursor leaves a custom tooltip with `withPointerEvents: true`.                                                       |
 
-> **Note:** When overriding the `tooltip` slot with `withPointerEvents: true`, forward `@tooltip-mouseenter` to `handleMouseEnter` and `@tooltip-mouseleave` to `handleMouseLeave` so `lume-chart` tracks hover state inside the tooltip.
+> **Note:** When overriding the `tooltip` slot with `withPointerEvents: true`, forward `@tooltip-mouseenter` to
+> `handleMouseEnter` and `@tooltip-mouseleave` to `handleMouseLeave` so `lume-chart` tracks hover state inside the
+> tooltip.
 
 #### `tooltip-content`
 

@@ -2,12 +2,12 @@ import { computed, toRaw } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3';
 
 import {
-  actionEventHandlerTemplate,
-  captureAction,
-  COLOR_CLASS_MAP,
-  storybookDocsParameter,
-  withSizeArgs,
-  withSizeArgTypes,
+    actionEventHandlerTemplate,
+    captureAction,
+    COLOR_CLASS_MAP,
+    storybookDocsParameter,
+    withSizeArgs,
+    withSizeArgTypes,
 } from '@/docs/storybook-helpers';
 import DATASETS from '@/docs/storybook-data/sparkline-data';
 
@@ -63,17 +63,20 @@ export default meta;
 type Story = StoryObj<typeof LumeSparklineChart>;
 
 export const Basic: Story = {
-  parameters: storybookDocsParameter(basicExample),
-  render: (args) => ({
-    components: { LumeSparklineChart },
-    setup() {
-      const computedData = computed(() => {
-        const dataset = structuredClone(toRaw(args.data)); // Deep copy dataset array
-        if (args.color) dataset[0].color = COLOR_CLASS_MAP[args.color];
-        if (args.areaColor)
-          dataset[0].areaColor = COLOR_CLASS_MAP[args.areaColor];
-        return dataset;
-      });
+    parameters: storybookDocsParameter(basicExample),
+    render: args => ({
+        components: { LumeSparklineChart },
+        setup() {
+            const computedData = computed(() => {
+                const dataset = structuredClone(toRaw(args.data)); // Deep copy dataset array
+                if (args.color) {
+                    dataset[0].color = COLOR_CLASS_MAP[args.color];
+                }
+                if (args.areaColor) {
+                    dataset[0].areaColor = COLOR_CLASS_MAP[args.areaColor];
+                }
+                return dataset;
+            });
 
             return { args, computedData, captureAction };
         },
@@ -87,17 +90,20 @@ export const Basic: Story = {
 };
 
 export const NegativeValues: Story = {
-  parameters: storybookDocsParameter(negativeValuesExample),
-  render: (args) => ({
-    components: { LumeSparklineChart },
-    setup() {
-      const computedData = computed(() => {
-        const dataset = structuredClone(toRaw(args.data)); // Deep copy dataset array
-        if (args.color) dataset[0].color = COLOR_CLASS_MAP[args.color];
-        if (args.areaColor)
-          dataset[0].areaColor = COLOR_CLASS_MAP[args.areaColor];
-        return dataset;
-      });
+    parameters: storybookDocsParameter(negativeValuesExample),
+    render: args => ({
+        components: { LumeSparklineChart },
+        setup() {
+            const computedData = computed(() => {
+                const dataset = structuredClone(toRaw(args.data)); // Deep copy dataset array
+                if (args.color) {
+                    dataset[0].color = COLOR_CLASS_MAP[args.color];
+                }
+                if (args.areaColor) {
+                    dataset[0].areaColor = COLOR_CLASS_MAP[args.areaColor];
+                }
+                return dataset;
+            });
 
             return { args, computedData, captureAction };
         },
@@ -111,17 +117,20 @@ export const NegativeValues: Story = {
 };
 
 export const NullValues: Story = {
-  parameters: storybookDocsParameter(nullValuesExample),
-  render: (args) => ({
-    components: { LumeSparklineChart },
-    setup() {
-      const computedData = computed(() => {
-        const dataset = structuredClone(toRaw(args.data)); // Deep copy dataset array
-        if (args.color) dataset[0].color = COLOR_CLASS_MAP[args.color];
-        if (args.areaColor)
-          dataset[0].areaColor = COLOR_CLASS_MAP[args.areaColor];
-        return dataset;
-      });
+    parameters: storybookDocsParameter(nullValuesExample),
+    render: args => ({
+        components: { LumeSparklineChart },
+        setup() {
+            const computedData = computed(() => {
+                const dataset = structuredClone(toRaw(args.data)); // Deep copy dataset array
+                if (args.color) {
+                    dataset[0].color = COLOR_CLASS_MAP[args.color];
+                }
+                if (args.areaColor) {
+                    dataset[0].areaColor = COLOR_CLASS_MAP[args.areaColor];
+                }
+                return dataset;
+            });
 
             return { args, computedData, captureAction };
         },
@@ -135,13 +144,13 @@ export const NullValues: Story = {
 };
 
 export const Empty: Story = {
-  parameters: storybookDocsParameter(emptyExample),
-  render: (args) => ({
-    components: { LumeSparklineChart },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
+    parameters: storybookDocsParameter(emptyExample),
+    render: args => ({
+        components: { LumeSparklineChart },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.height + 'px' }">
         <lume-sparkline-chart v-bind="args"  ${actionEventHandlerTemplate} />
     </div>`,
     }),

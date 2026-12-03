@@ -7,13 +7,15 @@ import * as LumeAlluvialDiagramStories from './lume-alluvial-diagram.stories';
 
 <Canvas of={LumeAlluvialDiagramStories.Basic} />
 
-Alluvial diagram shows the flow of aggregated units from one group to the next. Pass the `data` and `labels` props to render a diagram with default settings.
+Alluvial diagram shows the flow of aggregated units from one group to the next. Pass the `data` and `labels` props to
+render a diagram with default settings.
 
 ## Variations
 
 ### Multiple levels
 
-Supports multi-column flows across three or more levels, with optional column headers configured via `options.nodeHeaders`.
+Supports multi-column flows across three or more levels, with optional column headers configured via
+`options.nodeHeaders`.
 
 <Canvas of={LumeAlluvialDiagramStories.MultipleLevels} />
 
@@ -21,11 +23,7 @@ Supports multi-column flows across three or more levels, with optional column he
 
 Set `deriveColorFromIncomingLinks: true` on a node to color it based on the incoming links connected to it.
 
-<Canvas
-  of={
-    LumeAlluvialDiagramStories.MultipleLevelsWithColorDerivationFromIncomingLinks
-  }
-/>
+<Canvas of={LumeAlluvialDiagramStories.MultipleLevelsWithColorDerivationFromIncomingLinks} />
 
 ### Custom curve function
 
@@ -61,7 +59,8 @@ Use `offset` on a node to position it relative to the previous node in the same 
 
 ## Dataset
 
-The data provided to an Alluvial diagram should be a single-item array whose `values` are `AlluvialNode` entries, each optionally specifying a `targets` array of `AlluvialNodeTarget` links.
+The data provided to an Alluvial diagram should be a single-item array whose `values` are `AlluvialNode` entries, each
+optionally specifying a `targets` array of `AlluvialNodeTarget` links.
 
 ### `AlluvialNode`
 
@@ -110,7 +109,11 @@ The `highlightedElements` option controls hover highlighting behavior:
 
 - **`'full'`** (default): Highlights all connected nodes and links across the full path.
 - **`'closest'`**: Highlights only the immediately connected nodes and links.
-- **Custom function (`GetHighlightedElementsFunction`)**: Receives `(element, graph)` where `element` is the hovered `SankeyNode` or `SankeyLink` and `graph` is the [SankeyGraph](https://github.com/DefinitelyTyped/DefinitelyTyped/blob/master/types/d3-sankey/index.d.ts#L172). Returns `{ nodes: Record<string, string | number>, links: string[] }`, where link IDs use the format `{SOURCE_NODE_ID}:{TARGET_NODE_ID}`.
+- **Custom function (`GetHighlightedElementsFunction`)**: Receives `(element, graph)` where `element` is the hovered
+  `SankeyNode` or `SankeyLink` and `graph` is the
+  [SankeyGraph](https://github.com/DefinitelyTyped/DefinitelyTyped/blob/master/types/d3-sankey/index.d.ts#L172). Returns
+  `{ nodes: Record<string, string | number>, links: string[] }`, where link IDs use the format
+  `{SOURCE_NODE_ID}:{TARGET_NODE_ID}`.
 
 ## Slots
 

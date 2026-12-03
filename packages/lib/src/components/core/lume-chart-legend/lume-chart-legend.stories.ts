@@ -27,23 +27,33 @@ export default meta;
 type Story = StoryObj<typeof LumeChartLegend>;
 
 export const Basic: Story = {
-  parameters: storybookDocsParameter(basicExample),
-  render: (args) => ({
-    components: { LumeChartLegend },
-    setup() {
-      const { data, labels } = toRefs(reactive(args));
-      const { internalData } = useBase(data, labels);
-      return { args, internalData };
+    parameters: storybookDocsParameter(basicExample),
+    render: args => ({
+        components: { LumeChartLegend },
+        setup() {
+            const { data, labels } = toRefs(reactive(args));
+            const { internalData } = useBase(data, labels);
+            return { args, internalData };
+        },
+        template: `<lume-chart-legend v-bind="args" :data="internalData" />`,
+    }),
+    args: {
+        data: DATASETS.Single.data,
     },
 };
 
 export const MultipleDatasets: Story = {
-  parameters: storybookDocsParameter(multipleDatasetsExample),
-  render: (args) => ({
-    components: { LumeChartLegend },
-    setup() {
-      const { data, labels } = toRefs(reactive(args));
-      const { internalData } = useBase(data, labels);
-      return { args, internalData };
+    parameters: storybookDocsParameter(multipleDatasetsExample),
+    render: args => ({
+        components: { LumeChartLegend },
+        setup() {
+            const { data, labels } = toRefs(reactive(args));
+            const { internalData } = useBase(data, labels);
+            return { args, internalData };
+        },
+        template: `<lume-chart-legend v-bind="args" :data="internalData" />`,
+    }),
+    args: {
+        data: DATASETS.AdoptedAnimals.data,
     },
 };

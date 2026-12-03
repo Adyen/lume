@@ -27,14 +27,14 @@ export default meta;
 type Story = StoryObj<typeof LumePoint>;
 
 export const Basic: Story = {
-  parameters: storybookDocsParameter(basicExample),
-  render: (args) => ({
-    components: { LumePoint },
-    setup() {
-      const computedColor = computed(() => Colors[args.color]);
-      return { args, computedColor };
-    },
-    template: `<svg width="300" height="300">
+    parameters: storybookDocsParameter(basicExample),
+    render: args => ({
+        components: { LumePoint },
+        setup() {
+            const computedColor = computed(() => Colors[args.color]);
+            return { args, computedColor };
+        },
+        template: `<svg width="300" height="300">
     <lume-point v-bind="args" :color="computedColor" active />
   </svg>`,
     }),

@@ -2,11 +2,11 @@ import { computed } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3';
 
 import {
-  actionEventHandlerTemplate,
-  captureAction,
-  storybookDocsParameter,
-  withSizeArgs,
-  withSizeArgTypes,
+    actionEventHandlerTemplate,
+    captureAction,
+    storybookDocsParameter,
+    withSizeArgs,
+    withSizeArgTypes,
 } from '@/docs/storybook-helpers';
 import DATASETS from '@/docs/storybook-data/base-data';
 
@@ -69,14 +69,14 @@ export default meta;
 type Story = StoryObj<typeof LumeBarChart>;
 
 export const VerticalBarChart: Story = {
-  parameters: storybookDocsParameter(verticalBarChartExample),
-  render: (args) => ({
-    components: { LumeBarChart },
-    setup() {
-      const computedColor = computed(() => Colors[args.color]);
-      return { args, computedColor, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
+    parameters: storybookDocsParameter(verticalBarChartExample),
+    render: args => ({
+        components: { LumeBarChart },
+        setup() {
+            const computedColor = computed(() => Colors[args.color]);
+            return { args, computedColor, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
         <lume-bar-chart v-bind="args" :color="computedColor" ${actionEventHandlerTemplate} />
       </div>`,
     }),
@@ -92,14 +92,14 @@ export const VerticalBarChart: Story = {
 };
 
 export const HorizontalBarChart: Story = {
-  parameters: storybookDocsParameter(horizontalBarChartExample),
-  render: (args) => ({
-    components: { LumeBarChart },
-    setup() {
-      const computedColor = computed(() => Colors[args.color]);
-      return { args, computedColor, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
+    parameters: storybookDocsParameter(horizontalBarChartExample),
+    render: args => ({
+        components: { LumeBarChart },
+        setup() {
+            const computedColor = computed(() => Colors[args.color]);
+            return { args, computedColor, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
         <lume-bar-chart v-bind="args" :color="computedColor" ${actionEventHandlerTemplate} />
       </div>`,
     }),
@@ -110,14 +110,14 @@ export const HorizontalBarChart: Story = {
 };
 
 export const MissingDataPoints: Story = {
-  parameters: storybookDocsParameter(missingDataPointsExample),
-  render: (args) => ({
-    components: { LumeBarChart },
-    setup() {
-      const computedColor = computed(() => Colors[args.color]);
-      return { args, computedColor, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
+    parameters: storybookDocsParameter(missingDataPointsExample),
+    render: args => ({
+        components: { LumeBarChart },
+        setup() {
+            const computedColor = computed(() => Colors[args.color]);
+            return { args, computedColor, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
         <lume-bar-chart v-bind="args" :color="computedColor" ${actionEventHandlerTemplate} />
       </div>`,
     }),
@@ -135,14 +135,14 @@ export const MissingDataPoints: Story = {
 };
 
 export const GroupedBarChart: Story = {
-  parameters: storybookDocsParameter(groupedBarChartExample),
-  render: (args) => ({
-    components: { LumeBarChart },
-    setup() {
-      const computedColor = computed(() => Colors[args.color]);
-      return { args, computedColor, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
+    parameters: storybookDocsParameter(groupedBarChartExample),
+    render: args => ({
+        components: { LumeBarChart },
+        setup() {
+            const computedColor = computed(() => Colors[args.color]);
+            return { args, computedColor, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
         <lume-bar-chart v-bind="args" :color="computedColor" ${actionEventHandlerTemplate} />
       </div>`,
     }),
@@ -154,14 +154,14 @@ export const GroupedBarChart: Story = {
 };
 
 export const StackedBarChart: Story = {
-  parameters: storybookDocsParameter(stackedBarChartExample),
-  render: (args) => ({
-    components: { LumeBarChart },
-    setup() {
-      const computedColor = computed(() => Colors[args.color]);
-      return { args, computedColor, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
+    parameters: storybookDocsParameter(stackedBarChartExample),
+    render: args => ({
+        components: { LumeBarChart },
+        setup() {
+            const computedColor = computed(() => Colors[args.color]);
+            return { args, computedColor, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
         <lume-bar-chart v-bind="args" :color="computedColor" ${actionEventHandlerTemplate} />
       </div>`,
     }),
@@ -173,27 +173,27 @@ export const StackedBarChart: Story = {
 };
 
 export const CustomTooltip: Story = {
-  parameters: storybookDocsParameter(customTooltipExample),
-  render: (args) => ({
-    components: { LumeBarChart, LumeTooltip },
-    setup() {
-      const computedColor = computed(() => Colors[args.color]);
-      const customItemsFunction = (data, hoveredIndex) => {
-        if (hoveredIndex > -1) {
-          const { color, label, values } = data[0];
-          return [
-            {
-              color,
-              label,
-              value: `${values[hoveredIndex].value ?? 0} years`,
-            },
-          ];
-        }
-        return [];
-      };
-      return { args, computedColor, customItemsFunction, captureAction };
-    },
-    template: `
+    parameters: storybookDocsParameter(customTooltipExample),
+    render: args => ({
+        components: { LumeBarChart, LumeTooltip },
+        setup() {
+            const computedColor = computed(() => Colors[args.color]);
+            const customItemsFunction = (data, hoveredIndex) => {
+                if (hoveredIndex > -1) {
+                    const { color, label, values } = data[0];
+                    return [
+                        {
+                            color,
+                            label,
+                            value: `${values[hoveredIndex].value ?? 0} years`,
+                        },
+                    ];
+                }
+                return [];
+            };
+            return { args, computedColor, customItemsFunction, captureAction };
+        },
+        template: `
     <div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
         <lume-bar-chart v-bind="args" :color="computedColor" ${actionEventHandlerTemplate}>
           <template #tooltip = "{ opened, data, hoveredIndex, targetElement }">
@@ -210,18 +210,18 @@ export const CustomTooltip: Story = {
 };
 
 export const Empty: Story = {
-  parameters: storybookDocsParameter(emptyExample),
-  render: (args) => ({
-    components: { LumeBarChart },
-    setup() {
-      return { args, captureAction };
-    },
-    template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
+    parameters: storybookDocsParameter(emptyExample),
+    render: args => ({
+        components: { LumeBarChart },
+        setup() {
+            return { args, captureAction };
+        },
+        template: `<div :style="{ width: args.width + 'px', height: args.orientation !== 'horizontal' ? args.height + 'px' : undefined }">
         <lume-bar-chart v-bind="args" ${actionEventHandlerTemplate}  />
       </div>`,
-  }),
-  args: {
-    ...DATASETS.Empty,
-    type: 'grouped',
-  },
+    }),
+    args: {
+        ...DATASETS.Empty,
+        type: 'grouped',
+    },
 };
