@@ -12,11 +12,11 @@ const defaultMargins = {
     left: 0,
 };
 
-describe('chart-container.vue', () => {
+describe('LumeChartContainer', () => {
     useCustomResizeObserver();
     useCustomBoundingRectClient();
 
-    test('mounts component', () => {
+    test('should render the container without interaction events when mounted', () => {
         const { container, emitted } = renderChart(LumeChartContainer, {
             props: { margins: defaultMargins },
         });
@@ -26,7 +26,7 @@ describe('chart-container.vue', () => {
         expect(emitted().resize).toBeFalsy();
     });
 
-    test('mounts component and set custom margin values', () => {
+    test('should translate the chart group when custom margins are provided', () => {
         const margins = {
             top: 10,
             left: 14,
@@ -41,7 +41,7 @@ describe('chart-container.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `click` if user clicks the <svg> container', async () => {
+        it('should emit click when user clicks the SVG container', async () => {
             const { container, emitted } = renderChart(LumeChartContainer, {
                 props: { margins: defaultMargins },
             });
@@ -52,7 +52,7 @@ describe('chart-container.vue', () => {
             expect(emitted().click).toHaveLength(1);
         });
 
-        it('should dispatch `mouseenter` if user mouses over the <svg> container', async () => {
+        it('should emit mouseenter when pointer enters the SVG container', async () => {
             const { container, emitted } = renderChart(LumeChartContainer, {
                 props: { margins: defaultMargins },
             });
@@ -63,7 +63,7 @@ describe('chart-container.vue', () => {
             expect(emitted().mouseenter).toHaveLength(1);
         });
 
-        it('should dispatch `mouseleave` if user moves mouse away from the <svg> container', async () => {
+        it('should emit mouseleave when pointer leaves the SVG container', async () => {
             const { container, emitted } = renderChart(LumeChartContainer, {
                 props: { margins: defaultMargins },
             });
@@ -74,7 +74,7 @@ describe('chart-container.vue', () => {
             expect(emitted().mouseleave).toHaveLength(1);
         });
 
-        it('should dispatch `resize` if <svg> container changes dimensions', async () => {
+        it('should emit resize when the container receives a resize event', async () => {
             const { container, emitted } = renderChart(LumeChartContainer, {
                 props: { margins: defaultMargins },
             });

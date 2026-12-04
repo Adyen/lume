@@ -142,7 +142,7 @@ function expectLabelAfterNode(container: Element, id: string, geometry) {
     expect(Array.from(getNodeLabel(container, id).classList)).not.toContain(LEFT_LABEL_CLASS);
 }
 
-describe('lume-alluvial-group.vue', () => {
+describe('LumeAlluvialGroup', () => {
     let labelWidth = 0;
 
     // jsdom doesn't implement SVG measurement, used for the diagram's label margins
@@ -156,7 +156,7 @@ describe('lume-alluvial-group.vue', () => {
         Reflect.deleteProperty(Element.prototype, 'getBBox');
     });
 
-    test('mounts component', async () => {
+    test('should render nodes when alluvial data is provided', async () => {
         const container = await mountGroup();
 
         expect(container.querySelector('[data-j-alluvial-group]')).not.toBeNull();
@@ -164,7 +164,7 @@ describe('lume-alluvial-group.vue', () => {
     });
 
     describe('expandable nodes', () => {
-        test('should render sub-nodes only while their parent node is expanded', async () => {
+        test('should show sub-nodes only when their parent is expanded', async () => {
             const container = await mountGroup();
             const nodeCount = alluvialData[0].values.length;
 
@@ -181,7 +181,7 @@ describe('lume-alluvial-group.vue', () => {
             expect(getNodeBlocks(container)).toHaveLength(nodeCount - SUB_NODE_IDS.length);
         });
 
-        test('should toggle sub-nodes with the keyboard and mark the parent node as expandable', async () => {
+        test('should toggle sub-nodes when Enter or Space is pressed on an expandable node', async () => {
             const container = await mountGroup();
             const nodeCount = alluvialData[0].values.length;
             const parentNode = container.querySelector(`[data-id="${PARENT_NODE_ID}"]`);
@@ -199,7 +199,7 @@ describe('lume-alluvial-group.vue', () => {
             expect(getNodeBlocks(container)).toHaveLength(nodeCount - SUB_NODE_IDS.length);
         });
 
-        test("should only toggle sub-nodes from the node block with a 'block' expansion trigger", async () => {
+        test('should toggle sub-nodes only from the block when expansion trigger is block', async () => {
             const container = await mountGroup(alluvialData, {
                 nodeExpansionTrigger: 'block',
             });
@@ -225,7 +225,7 @@ describe('lume-alluvial-group.vue', () => {
             expect(getNodeBlocks(container)).toHaveLength(nodeCount);
         });
 
-        test('should highlight an expandable node while it is focused', async () => {
+        test('should highlight an expandable node when it is focused', async () => {
             const container = await mountGroup();
             const expandableNode = container.querySelector('[tabindex="0"]');
             const isParentNodeHighlighted = () =>
@@ -241,7 +241,7 @@ describe('lume-alluvial-group.vue', () => {
             expect(isParentNodeHighlighted()).toBe(false);
         });
 
-        test('should keep an expandable node highlighted while either the pointer or the focus is on it', async () => {
+        test('should keep a node highlighted when it is hovered or focused', async () => {
             const container = await mountGroup();
             const expandableNode = container.querySelector('[tabindex="0"]');
             const isParentNodeHighlighted = () =>
@@ -263,7 +263,7 @@ describe('lume-alluvial-group.vue', () => {
             expect(isParentNodeHighlighted()).toBe(false);
         });
 
-        test('should center sub-nodes in the gap between their parent and the following column', async () => {
+        test('should center sub-nodes between columns when their parent is expanded', async () => {
             const container = await mountGroup();
 
             await expandParentNode(container);
@@ -278,7 +278,7 @@ describe('lume-alluvial-group.vue', () => {
             SUB_NODE_IDS.forEach(id => expect(geometry[id].x).toBe(expectedX));
         });
 
-        test('should stack sub-nodes proportionally to their parent node', async () => {
+        test('should stack sub-nodes proportionally when offsets are false', async () => {
             const container = await mountGroup(withSubNodeOffsets([false, false, false]));
 
             await expandParentNode(container);
@@ -295,7 +295,7 @@ describe('lume-alluvial-group.vue', () => {
             });
         });
 
-        test('should stack sub-nodes with their configured offsets', async () => {
+        test('should apply sub-node offsets when offsets are configured', async () => {
             const offsets = [-40, 4, 24];
             const container = await mountGroup(withSubNodeOffsets(offsets));
 
@@ -310,7 +310,7 @@ describe('lume-alluvial-group.vue', () => {
             expect(third.y).toBe(second.y + second.height + offsets[2]);
         });
 
-        test('should not add a node column for the sub-nodes', async () => {
+        test('should preserve node columns when sub-nodes are expanded', async () => {
             const container = await mountGroup();
 
             await expandParentNode(container);
@@ -320,7 +320,7 @@ describe('lume-alluvial-group.vue', () => {
             );
         });
 
-        test('should replace the aggregated parent link with the sub-node links', async () => {
+        test('should replace the aggregated link when the parent is expanded', async () => {
             const container = await mountGroup();
             const aggregatedLinkId = `${PARENT_NODE_ID}:${SUB_NODE_TARGET_ID}`;
 
@@ -353,7 +353,7 @@ describe('lume-alluvial-group.vue', () => {
             labelWidth = 0;
         });
 
-        test('should render the first column labels before and the last column ones after their node by default', async () => {
+        test('should place outer labels outside columns when alignment is omitted', async () => {
             const container = await mountGroup();
             const geometry = getNodeGeometry(container);
 
@@ -361,7 +361,7 @@ describe('lume-alluvial-group.vue', () => {
             expectLabelAfterNode(container, LAST_COLUMN_NODE_ID, geometry);
         });
 
-        test('should render the first column labels after their node when aligned right', async () => {
+        test('should place first column labels after nodes when aligned right', async () => {
             const container = await mountGroup(alluvialData, {
                 alignFirstNodeLabels: 'right',
             });
@@ -371,7 +371,7 @@ describe('lume-alluvial-group.vue', () => {
             expectLabelAfterNode(container, LAST_COLUMN_NODE_ID, geometry);
         });
 
-        test('should render the last column labels before their node when aligned left', async () => {
+        test('should place last column labels before nodes when aligned left', async () => {
             const container = await mountGroup(alluvialData, {
                 alignLastNodeLabels: 'left',
             });
@@ -381,7 +381,7 @@ describe('lume-alluvial-group.vue', () => {
             expectLabelBeforeNode(container, LAST_COLUMN_NODE_ID, geometry);
         });
 
-        test('should keep the middle column labels after their node', async () => {
+        test('should keep middle column labels after nodes when outer labels face inwards', async () => {
             const container = await mountGroup(alluvialData, {
                 alignFirstNodeLabels: 'right',
                 alignLastNodeLabels: 'left',
@@ -390,7 +390,7 @@ describe('lume-alluvial-group.vue', () => {
             expectLabelAfterNode(container, MIDDLE_COLUMN_NODE_ID, getNodeGeometry(container));
         });
 
-        test('should only reserve horizontal space for the labels rendered outside the columns', async () => {
+        test('should reserve label space only when labels are outside columns', async () => {
             const defaultColumns = getColumnPositions(await mountGroup());
             const innerColumns = getColumnPositions(
                 await mountGroup(alluvialData, {
@@ -408,7 +408,7 @@ describe('lume-alluvial-group.vue', () => {
             expect(lastColumnEnd(innerColumns)).toBe(CONTAINER_SIZE.width);
         });
 
-        test('should center the node headers on their column by default', async () => {
+        test('should center node headers when label alignment is omitted', async () => {
             const container = await mountGroup();
             const columns = getColumnPositions(container);
             const center = (x: number) => x + defaultOptions.nodeWidth / 2;
@@ -420,7 +420,7 @@ describe('lume-alluvial-group.vue', () => {
             expect(getNodeHeader(container, NODE_HEADERS.length - 1).x).toBe(center(columns[columns.length - 1]));
         });
 
-        test('should align the node headers to the outer edge of the columns rendering their labels inwards', async () => {
+        test('should align headers to outer column edges when labels face inwards', async () => {
             const container = await mountGroup(alluvialData, {
                 alignFirstNodeLabels: 'right',
                 alignLastNodeLabels: 'left',
@@ -438,7 +438,7 @@ describe('lume-alluvial-group.vue', () => {
     });
 
     describe('hover highlighting and node labels', () => {
-        test('highlights full path when hovering nodes and links, then resets on mouseout', async () => {
+        test('should highlight and reset full paths when nodes and links are hovered and left', async () => {
             const container = await mountGroup(alluvialData, {
                 highlightedElements: 'full',
                 withTransition: false,
@@ -465,7 +465,7 @@ describe('lume-alluvial-group.vue', () => {
             await nextTick();
         });
 
-        test('highlights closest elements when hovering a link', async () => {
+        test('should highlight closest elements when pointer hovers a link', async () => {
             const container = await mountGroup(alluvialData, {
                 highlightedElements: 'closest',
                 withTransition: false,
@@ -481,7 +481,7 @@ describe('lume-alluvial-group.vue', () => {
             await nextTick();
         });
 
-        test('supports custom highlightedElements callback', async () => {
+        test('should highlight selected nodes when a custom highlighting callback is provided', async () => {
             const container = await mountGroup(alluvialData, {
                 highlightedElements: () => ({ nodes: { [FIRST_COLUMN_NODE_ID]: 10 }, links: [] }),
                 withTransition: false,
@@ -498,7 +498,7 @@ describe('lume-alluvial-group.vue', () => {
             await nextTick();
         });
 
-        test('renders foreignObject node labels when nodeLabelMaxWidth is set', async () => {
+        test('should render foreignObject labels when nodeLabelMaxWidth is set', async () => {
             const originalRect = Element.prototype.getBoundingClientRect;
             let callCount = 0;
             Element.prototype.getBoundingClientRect = () => {
@@ -543,7 +543,7 @@ describe('lume-alluvial-group.vue', () => {
             }
         });
 
-        test('supports hoveredElementId prop, gradient links, click events, and deriveColorFromIncomingLinks', async () => {
+        test('should emit click events and warn on invalid hover IDs when gradient links are enabled', async () => {
             const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
             try {
                 const containerSize = reactive({ width: 0, height: 0 });

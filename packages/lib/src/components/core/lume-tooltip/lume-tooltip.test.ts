@@ -25,8 +25,8 @@ const defaultProps = {
     items: [item1, item2],
 };
 
-describe('tooltip.vue', () => {
-    test('mounts component and sets prop values', () => {
+describe('LumeTooltip', () => {
+    test('should render without a title when opened and title is omitted', () => {
         const { container } = renderChart(LumeTooltip, { props: defaultProps });
 
         const el = container.querySelector('[data-j-tooltip]');
@@ -34,7 +34,7 @@ describe('tooltip.vue', () => {
         expect(el.querySelector('[data-j-tooltip__title]')).toBeNull();
     });
 
-    test('mounts component and sets custom title prop', () => {
+    test('should display the title when a custom title is provided', () => {
         const { container } = renderChart(LumeTooltip, { props: { title, ...defaultProps } });
 
         const el = container.querySelector('[data-j-tooltip__title]');
@@ -42,7 +42,7 @@ describe('tooltip.vue', () => {
         expect(el.textContent.trim()).toEqual(title);
     });
 
-    test('mounts component and shows list of items', () => {
+    test('should display item colors and values when items are provided', () => {
         const { container } = renderChart(LumeTooltip, { props: defaultProps });
 
         const el = container.querySelector('[data-j-tooltip__item]');
@@ -57,7 +57,7 @@ describe('tooltip.vue', () => {
     });
 
     describe('summary item', () => {
-        test('mount component with summary item from items array', () => {
+        test('should render a summary item when an item is marked as a summary', () => {
             const { container } = renderChart(LumeTooltip, {
                 props: {
                     ...defaultProps,
@@ -68,7 +68,7 @@ describe('tooltip.vue', () => {
             expect(container.querySelector('[data-j-tooltip__summary-item]')).not.toBeNull();
         });
 
-        test('mount component with summary item from options', () => {
+        test('should render a summary item when options include a summary', () => {
             const { container } = renderChart(LumeTooltip, {
                 props: {
                     ...defaultProps,
@@ -79,7 +79,7 @@ describe('tooltip.vue', () => {
             expect(container.querySelector('[data-j-tooltip__summary-item]')).not.toBeNull();
         });
 
-        test('mount component with summary item from property', () => {
+        test('should render a summary item when the summary prop is provided', () => {
             const { container } = renderChart(LumeTooltip, {
                 props: {
                     ...defaultProps,
@@ -90,7 +90,7 @@ describe('tooltip.vue', () => {
             expect(container.querySelector('[data-j-tooltip__summary-item]')).not.toBeNull();
         });
 
-        test('mounts component with inverse tooltip items', () => {
+        test('should reverse item order when inverse is true', () => {
             const { container } = renderChart(LumeTooltip, {
                 props: { ...defaultProps, inverse: true },
             });
@@ -103,7 +103,7 @@ describe('tooltip.vue', () => {
         });
 
         describe('should format title according to options', () => {
-            it('should format title with format string', () => {
+            it('should format the title when titleFormat is a format string', () => {
                 const { container } = renderChart(LumeTooltip, {
                     props: {
                         title: 1234,
@@ -119,7 +119,7 @@ describe('tooltip.vue', () => {
                 expect(titleEl.textContent.trim()).toBe('1.234k');
             });
 
-            it('should format title with to function', () => {
+            it('should format the title when titleFormat is a function', () => {
                 const { container } = renderChart(LumeTooltip, {
                     props: {
                         title,
@@ -138,14 +138,14 @@ describe('tooltip.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `opened` when tooltip is initially displayed', () => {
+        it('should emit opened when the tooltip is initially displayed', () => {
             const { emitted } = renderChart(LumeTooltip, { props: defaultProps });
 
             expect(emitted()).toHaveProperty('opened');
             expect(emitted().opened).toHaveLength(1);
         });
 
-        it('should dispatch `moved` when tooltip `targetElement` changes', async () => {
+        it('should emit moved when targetElement changes', async () => {
             const { emitted, updateProps } = renderChart(LumeTooltip, { props: defaultProps });
 
             await updateProps({ targetElement: document.createElement('div') });
@@ -154,7 +154,7 @@ describe('tooltip.vue', () => {
             expect(emitted().moved).toHaveLength(1);
         });
 
-        it('should dispatch `closed` when tooltip is destroyed', () => {
+        it('should emit closed when the tooltip is destroyed', () => {
             const { emitted, unmount } = renderChart(LumeTooltip, { props: defaultProps });
 
             unmount();
@@ -163,7 +163,7 @@ describe('tooltip.vue', () => {
             expect(emitted().closed).toHaveLength(1);
         });
 
-        it('should dispatch `tooltip-mouseenter` when cursor enters nd `tooltip-mouseleave` when cursor leaves the tooltip', async () => {
+        it('should emit pointer events when pointer enters and leaves the tooltip', async () => {
             const { container, emitted, updateProps } = renderChart(LumeTooltip, { props: defaultProps });
 
             await updateProps({ targetElement: document.createElement('div') });

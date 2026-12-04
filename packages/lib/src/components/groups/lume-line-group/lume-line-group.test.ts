@@ -15,8 +15,8 @@ const defaultProvide = {
     },
 };
 
-describe('lume-line-group.vue', () => {
-    test('mounts component and sets prop values', () => {
+describe('LumeLineGroup', () => {
+    test('should render lines and points when data is provided', () => {
         const { container } = renderChart(LumeLineGroup, {
             svg: true,
             props: defaultProps,
@@ -29,7 +29,7 @@ describe('lume-line-group.vue', () => {
         expect(el.getAttribute('d')).toBeNull();
     });
 
-    test('mounts and creates path if hoveredIndex is set', () => {
+    test('should render an overlay path when hoveredIndex is set', () => {
         const hoveredIndex = 1;
         const peak = data[0].values[hoveredIndex].value;
         const x = getXByIndex(xScale, hoveredIndex);
@@ -49,7 +49,7 @@ describe('lume-line-group.vue', () => {
         expect(el.getAttribute('d')).toEqual(d);
     });
 
-    test('mounts without points (via prop)', () => {
+    test('should hide points when the withPoints prop is false', () => {
         const { container } = renderChart(LumeLineGroup, {
             svg: true,
             props: { ...defaultProps, withPoints: false },
@@ -59,7 +59,7 @@ describe('lume-line-group.vue', () => {
         expect(container.querySelector('[data-j-lume-line-group__points]')).toBeNull();
     });
 
-    test('mounts without points (via options)', () => {
+    test('should hide points when the withPoints option is false', () => {
         const { container } = renderChart(LumeLineGroup, {
             svg: true,
             props: { ...defaultProps, options: { withPoints: false } },
@@ -69,7 +69,7 @@ describe('lume-line-group.vue', () => {
         expect(container.querySelector('[data-j-lume-line-group__points]')).toBeNull();
     });
 
-    test('mounts with visible points (via options)', () => {
+    test('should render points with positive radii when withPoints is visible', () => {
         const { container } = renderChart(LumeLineGroup, {
             svg: true,
             props: { ...defaultProps, options: { withPoints: 'visible' } },
@@ -87,7 +87,7 @@ describe('lume-line-group.vue', () => {
         });
     });
 
-    test('uses per-value colors for lines and points', () => {
+    test('should apply per-value colors when values specify colors', () => {
         const coloredData = [
             {
                 values: [{ value: 1, color: 'yellow' }, { value: 5 }, { value: 8, color: 'red' }],
@@ -113,7 +113,7 @@ describe('lume-line-group.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `line-click` if user clicks a line', async () => {
+        it('should emit line-click with indices when user clicks lines', async () => {
             const { container, emitted } = renderChart(LumeLineGroup, {
                 svg: true,
                 props: defaultProps,
@@ -130,7 +130,7 @@ describe('lume-line-group.vue', () => {
             expect(emitted()['line-click'][1][0].index).toBe(2);
         });
 
-        it('should dispatch `point-click` if user clicks a point', async () => {
+        it('should emit point-click with indices when user clicks points', async () => {
             const { container, emitted } = renderChart(LumeLineGroup, {
                 svg: true,
                 props: defaultProps,

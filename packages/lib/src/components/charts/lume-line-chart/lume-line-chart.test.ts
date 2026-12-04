@@ -6,8 +6,8 @@ import { data, generateData, generateLinearScale, labels, xScale, yScale } from 
 
 const numberOfLines = data[0].values.length;
 
-describe('lume-line-chart.vue', () => {
-    test('mounts component and renders lines', () => {
+describe('LumeLineChart', () => {
+    test('should render lines when mounted with one dataset', () => {
         const { container } = renderChart(LumeLineChart, {
             props: { data, labels, xScale, yScale },
         });
@@ -18,7 +18,7 @@ describe('lume-line-chart.vue', () => {
         expect(el.querySelectorAll('[data-j-line]')).toHaveLength(numberOfLines);
     });
 
-    test('mounts component with two datasets', () => {
+    test('should render lines when mounted with two datasets', () => {
         const numberOfSets = 2;
         const manipulatedData = generateData(numberOfSets, data[0].values.length);
         const linearScale = generateLinearScale(manipulatedData);
@@ -34,7 +34,7 @@ describe('lume-line-chart.vue', () => {
         expect(container.querySelectorAll('[data-j-line]')).toHaveLength(numberOfSets * numberOfLines);
     });
 
-    test('updates rendered lines when dataset prop changes', async () => {
+    test('should update rendered lines when dataset prop changes', async () => {
         const { container, updateProps } = renderChart(LumeLineChart, {
             props: { data: [], labels, xScale, yScale },
         });
@@ -49,7 +49,7 @@ describe('lume-line-chart.vue', () => {
         expect(container.querySelectorAll('[data-j-line]')).toHaveLength(4 * 5);
     });
 
-    test('forwards custom slots to lume-chart', () => {
+    test('should forward custom slots when provided', () => {
         const { container } = renderChart(LumeLineChart, {
             props: { data, labels, xScale, yScale },
             slots: { legend: '<div data-test-legend>Line legend</div>' },
