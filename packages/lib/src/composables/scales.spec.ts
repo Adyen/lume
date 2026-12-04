@@ -173,5 +173,15 @@ describe('scales.ts', () => {
             expect(paddedScale.paddingInner()).toEqual(PADDING_VERTICAL);
             expect(paddedScale.paddingOuter()).toEqual(1);
         });
+
+        test('handles empty values and all-negative values with startOnZero', () => {
+            const emptyMixin = getMixin([{ values: [{ value: null }] }], 'vertical');
+            expect(emptyMixin.yScale.value.domain()).toEqual([0, 0]);
+
+            const negativeMixin = getMixin([{ values: [{ value: -50 }, { value: -10 }] }], 'vertical', {
+                startOnZero: true,
+            });
+            expect(negativeMixin.yScale.value.domain()[0]).toBe(0);
+        });
     });
 });

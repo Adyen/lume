@@ -254,4 +254,151 @@ describe('lume-chart.vue', () => {
             });
         });
     });
+
+    describe('Hover, Tooltip & External hoveredIndex', () => {
+        test('opens and hides tooltip via external hoveredIndex prop', async () => {
+            const { container, emitted, updateProps } = renderChart(LumeChart, {
+                slots: { groups: 'Mock groups' },
+                props: { ...defaultProps, hoveredIndex: -1 },
+            });
+
+            await updateProps({ hoveredIndex: 1 });
+            await waitFor(() => {
+                expect(container.querySelector('[data-j-lume-chart__tooltip]')).not.toBeNull();
+            });
+
+            await updateProps({ hoveredIndex: 2 });
+            expect(emitted()['hovered-index-changed']).toBeTruthy();
+
+            await updateProps({ hoveredIndex: -1 });
+            await waitFor(() => {
+                expect(container.querySelector('[data-j-lume-chart__tooltip]')).toBeNull();
+            });
+        });
+
+        test('warns when external hoveredIndex is out of bounds', async () => {
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
+            try {
+                const { updateProps } = renderChart(LumeChart, {
+                    slots: { groups: 'Mock groups' },
+                    props: defaultProps,
+                });
+
+                await updateProps({ hoveredIndex: 999 });
+                expect(warnSpy).toHaveBeenCalled();
+            } finally {
+                warnSpy.mockRestore();
+            }
+        });
+
+        test('respects withHover: false and skips duplicate hover index', async () => {
+            const { container, emitted } = renderChart(LumeChart, {
+                slots: { groups: 'Mock groups' },
+                props: { ...defaultProps, options: { withHover: false } },
+            });
+
+            const xAxisTick = container.querySelector('[data-j-lume-chart__x-axis=""] [data-j-axis__tick=""]');
+            await fireEvent.mouseEnter(xAxisTick);
+
+            expect(emitted()['hovered-index-changed']).toBeUndefined();
+        });
+
+        test('supports tooltipOptions targetElement self, custom element, and withPointerEvents', async () => {
+            const { container, emitted } = renderChart(LumeChart, {
+                slots: { groups: 'Mock groups' },
+                props: {
+                    ...defaultProps,
+                    options: {
+                        tooltipOptions: {
+                            targetElement: 'self',
+                            withPointerEvents: true,
+                        },
+                    },
+                },
+            });
+
+            const xAxisTick = container.querySelector('[data-j-lume-chart__x-axis=""] [data-j-axis__tick=""]');
+            await fireEvent.mouseEnter(xAxisTick);
+            // Re-entering same index should not emit a second hovered-index-changed
+            await fireEvent.mouseEnter(xAxisTick);
+            expect(emitted()['hovered-index-changed']).toHaveLength(1);
+
+            await waitFor(() => {
+                expect(container.querySelector('[data-j-tooltip]')).not.toBeNull();
+            });
+
+            const tooltip = container.querySelector('[data-j-tooltip]');
+            await fireEvent.mouseEnter(tooltip);
+            await fireEvent.mouseLeave(container.querySelector('[data-j-chart-container__root=""]'));
+
+            // Leaving the tooltip closes it
+            await fireEvent.mouseLeave(tooltip);
+            await waitFor(() => {
+                expect(container.querySelector('[data-j-lume-chart__tooltip]')).toBeNull();
+            });
+        });
+
+        test('supports custom tooltip targetElement and hides tooltip on chart mouseleave', async () => {
+            const customTarget = document.createElement('div');
+            const { container } = renderChart(LumeChart, {
+                slots: { groups: 'Mock groups' },
+                props: {
+                    ...defaultProps,
+                    options: {
+                        tooltipOptions: { targetElement: customTarget },
+                    },
+                },
+            });
+
+            const xAxisTick = container.querySelector('[data-j-lume-chart__x-axis=""] [data-j-axis__tick=""]');
+            await fireEvent.mouseEnter(xAxisTick);
+
+            await waitFor(() => {
+                expect(container.querySelector('[data-j-lume-chart__tooltip]')).not.toBeNull();
+            });
+
+            await fireEvent.mouseLeave(container.querySelector('[data-j-chart-container__root=""]'));
+
+            await waitFor(() => {
+                expect(container.querySelector('[data-j-lume-chart__tooltip]')).toBeNull();
+            });
+        });
+
+        test('logs an error when mounted without groups slot', () => {
+            const errorSpy = vi.spyOn(console, 'error').mockImplementation(vi.fn);
+            try {
+                renderChart(LumeChart, { props: defaultProps });
+                expect(errorSpy).toHaveBeenCalledWith('"groups" `<slot>` must have content.');
+            } finally {
+                errorSpy.mockRestore();
+            }
+        });
+
+        test('renders custom controls, legend, and tooltip slots and respects withLegend: false', async () => {
+            const { container } = renderChart(LumeChart, {
+                props: { ...defaultProps, title: 'Revenue' },
+                slots: {
+                    groups: 'Mock groups',
+                    controls: '<div data-test-controls>Controls</div>',
+                    legend: '<div data-test-legend>Custom Legend</div>',
+                    'tooltip-content': '<div data-test-tooltip-content>Custom Tooltip</div>',
+                },
+            });
+
+            expect(container.querySelector('[data-test-controls]')).not.toBeNull();
+            expect(container.querySelector('[data-test-legend]')).not.toBeNull();
+
+            const xAxisTick = container.querySelector('[data-j-lume-chart__x-axis=""] [data-j-axis__tick=""]');
+            await fireEvent.mouseEnter(xAxisTick);
+            await waitFor(() => {
+                expect(container.querySelector('[data-test-tooltip-content]')).not.toBeNull();
+            });
+
+            const { container: noLegendContainer } = renderChart(LumeChart, {
+                props: { ...defaultProps, options: { withLegend: false } },
+                slots: { groups: 'Mock groups' },
+            });
+            expect(noLegendContainer.querySelector('[data-j-lume-chart__legend]')).toBeNull();
+        });
+    });
 });

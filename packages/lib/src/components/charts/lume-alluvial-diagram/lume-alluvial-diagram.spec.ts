@@ -234,4 +234,19 @@ describe('lume-alluvial-diagram.vue', () => {
 
         expect(container.querySelector('.lume-alluvial-group__node-block').getAttribute('y')).toBe('39');
     });
+
+    test('forwards custom slots to lume-chart', () => {
+        const data = [
+            {
+                ...baseData,
+                values: [{ label: 'A', color: '01', value: 'A', targets: [] }],
+            },
+        ];
+        const { container } = renderChart(LumeAlluvialDiagram, {
+            props: { data },
+            slots: { legend: '<div data-test-legend>Alluvial legend</div>' },
+        });
+
+        expect(container.querySelector('[data-test-legend]')).not.toBeNull();
+    });
 });

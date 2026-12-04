@@ -19,6 +19,8 @@ export const LUME_COVERAGE_EXCLUDE = [
 ];
 
 export function createCoverageConfig(): CoverageV8Options & { provider: 'v8' } {
+    const isSharded = process.argv.some(arg => arg.startsWith('--shard'));
+
     return {
         provider: 'v8',
         reportsDirectory: './test/coverage',
@@ -26,5 +28,15 @@ export function createCoverageConfig(): CoverageV8Options & { provider: 'v8' } {
         include: [`${LIB_SRC_DIR}/**/*.{ts,vue}`],
         exclude: LUME_COVERAGE_EXCLUDE,
         allowExternal: true,
+        ...(!isSharded
+            ? {
+                  thresholds: {
+                      statements: 90,
+                      branches: 90,
+                      functions: 85,
+                      lines: 90,
+                  },
+              }
+            : {}),
     };
 }
