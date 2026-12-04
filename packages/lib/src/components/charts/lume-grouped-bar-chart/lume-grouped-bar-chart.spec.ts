@@ -1,3 +1,4 @@
+import { scaleBand, scaleLinear } from 'd3';
 import { describe, expect, test } from 'vitest';
 import GroupedBarChart from './lume-grouped-bar-chart.vue';
 
@@ -130,5 +131,44 @@ describe('lume-grouped-bar-chart.vue', () => {
 
         await updateProps({ data: generateData(4, 5) });
         expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(4 * labels.length);
+    });
+
+    test.each(['vertical', 'horizontal'] as Array<Orientation>)(
+        'renders mixed positive and negative grouped bars with hover in %s orientation',
+        async testOrientation => {
+            const mixedData = [
+                { values: [-10, 20, -30], label: 'Set 1', color: '01' },
+                { values: [15, -25, 10], label: 'Set 2', color: '02' },
+            ];
+            const bandScale = scaleBand<string | number>().domain(['A', 'B', 'C']).range([0, 300]);
+            const linearScale = scaleLinear().domain([-30, 30]).range([200, 0]);
+            const { container, updateProps } = renderChart(GroupedBarChart, {
+                props: {
+                    data: mixedData,
+                    labels: ['A', 'B', 'C'],
+                    xScale: testOrientation === 'horizontal' ? linearScale : bandScale,
+                    yScale: testOrientation === 'horizontal' ? bandScale : linearScale,
+                    orientation: testOrientation,
+                    hoveredIndex: -1,
+                    options: { withTooltip: false },
+                },
+            });
+
+            await updateProps({ hoveredIndex: 1 });
+
+            const bars = Array.from(container.querySelectorAll('[data-j-lume-bar]'));
+            expect(bars).toHaveLength(6);
+            expect(bars.some(b => b.classList.contains('lume-bar--negative'))).toBe(true);
+            expect(bars.some(b => b.className.baseVal.includes('faded'))).toBe(true);
+        }
+    );
+
+    test('forwards custom slots to lume-chart', () => {
+        const { container } = renderChart(GroupedBarChart, {
+            props: { data, labels, xScale, yScale },
+            slots: { legend: '<div data-test-legend>Grouped bar legend</div>' },
+        });
+
+        expect(container.querySelector('[data-test-legend]')).not.toBeNull();
     });
 });

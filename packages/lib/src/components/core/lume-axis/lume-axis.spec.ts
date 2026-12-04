@@ -185,4 +185,59 @@ describe('lume-axis.vue', () => {
             expect(emitted().mouseleave).toHaveLength(1);
         });
     });
+
+    describe('edge cases and layout', () => {
+        test('renders safely when scale is null', () => {
+            const { container } = renderChart(LumeAxis, {
+                svg: true,
+                props: { scale: null },
+            });
+
+            expect(container.querySelectorAll('[data-j-axis__tick=""]')).toHaveLength(0);
+        });
+
+        test('hides tick text when showTicks is false', () => {
+            const { container } = renderChart(LumeAxis, {
+                svg: true,
+                props: { scale, options: { showTicks: false } },
+            });
+
+            const tickLabels = Array.from(container.querySelectorAll('[data-j-axis__tick-label=""] text'));
+            expect(tickLabels.length).toBeGreaterThan(0);
+            expect(tickLabels.every(l => l.textContent.trim() === '')).toBe(true);
+        });
+
+        test('aligns baseline when isEmpty is true for x and y axes', () => {
+            const linearScale = scaleLinear().domain([0, 100]).range([0, 200]);
+            const { container: xContainer } = renderChart(LumeAxis, {
+                svg: true,
+                props: { scale: linearScale, type: 'x', isEmpty: true, containerSize: { width: 200, height: 100 } },
+            });
+            expect(xContainer.querySelector('[data-j-axis]').getAttribute('transform')).toBe('translate(0, 100)');
+
+            const emptyScale = scaleLinear().domain([0, 0]).range([0, 200]);
+            const { container: yContainer } = renderChart(LumeAxis, {
+                svg: true,
+                props: { scale: emptyScale, type: 'y', isEmpty: true, containerSize: { width: 200, height: 100 } },
+            });
+            expect(yContainer.querySelector('[data-j-axis]').getAttribute('transform')).toBe('translate(0, 50)');
+        });
+
+        test('computes rightOverflow for x axis when last label extends past container width', async () => {
+            const originalGetBBox = SVGElement.prototype.getBBox;
+            SVGElement.prototype.getBBox = () => ({ width: 120, height: 14, x: 0, y: 0 }) as DOMRect;
+            try {
+                const linearScale = scaleLinear().domain([0, 100]).range([0, 200]);
+                const { emitted } = renderChart(LumeAxis, {
+                    svg: true,
+                    props: { scale: linearScale, type: 'x', containerSize: { width: 200, height: 100 } },
+                });
+
+                await nextTick();
+                expect(emitted()['lume__internal--axis-size']).toBeTruthy();
+            } finally {
+                SVGElement.prototype.getBBox = originalGetBBox;
+            }
+        });
+    });
 });

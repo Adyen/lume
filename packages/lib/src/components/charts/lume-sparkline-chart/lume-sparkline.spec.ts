@@ -82,4 +82,38 @@ describe('lume-sparkline.vue', () => {
         expect(areaPath).not.toBeNull();
         expect(areaPath.classList.contains('sparkline-chart__area--transition')).toBe(false);
     });
+
+    test('handles empty data and showArea: false without rendering area', async () => {
+        const { container } = renderChart(LumeSparkline, {
+            props: {
+                data: [],
+                labels: [],
+                options: { ...defaultOptions, showArea: false },
+            },
+            slots: { legend: '<div data-test-legend>Custom legend</div>' },
+        });
+
+        const triggerElement = container.querySelector('[data-j-chart-container]');
+        await fireEvent(triggerElement, new Event('resize'));
+        await nextTick();
+
+        expect(container.querySelector('[data-j-sparkline__area]')).toBeNull();
+        expect(container.querySelector('[data-test-legend]')).not.toBeNull();
+    });
+
+    test('generates default linear xScale when xScale prop is omitted', async () => {
+        const { container } = renderChart(LumeSparkline, {
+            props: {
+                data,
+                labels,
+                options: defaultOptions,
+            },
+        });
+
+        const triggerElement = container.querySelector('[data-j-chart-container]');
+        await fireEvent(triggerElement, new Event('resize'));
+        await nextTick();
+
+        expect(container.querySelector('[data-j-sparkline__area]')).not.toBeNull();
+    });
 });

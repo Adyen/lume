@@ -122,4 +122,38 @@ describe('lume-stacked-bar-chart.vue', () => {
         await updateProps({ data: generateData(4, 5) });
         expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(4 * labels.length);
     });
+
+    test.each(['vertical', 'horizontal'] as Array<Orientation>)(
+        'renders mixed positive and negative stacked bars with hover in %s orientation',
+        async testOrientation => {
+            const mixedData = [
+                { values: [-10, 20, -30], label: 'Set 1', color: '01' },
+                { values: [-15, 25, 10], label: 'Set 2', color: '02' },
+                { values: [5, -5, -20], label: 'Set 3', color: '03' },
+            ];
+            const { container, updateProps } = renderChart(StackedBarChart, {
+                props: {
+                    data: mixedData,
+                    labels: ['A', 'B', 'C'],
+                    orientation: testOrientation,
+                    hoveredIndex: -1,
+                },
+            });
+
+            await updateProps({ hoveredIndex: 1 });
+
+            const bars = Array.from(container.querySelectorAll('[data-j-lume-bar]'));
+            expect(bars).toHaveLength(9);
+            expect(bars.some(b => b.classList.contains('lume-bar--negative'))).toBe(true);
+            expect(bars.some(b => b.className.baseVal.includes('faded'))).toBe(true);
+        }
+    );
+
+    test('handles empty labels gracefully', () => {
+        const { container } = renderChart(StackedBarChart, {
+            props: { data, labels: [] },
+        });
+
+        expect(container.querySelector('[data-j-stacked-bar-chart]')).not.toBeNull();
+    });
 });

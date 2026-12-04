@@ -436,4 +436,161 @@ describe('lume-alluvial-group.vue', () => {
             expect(lastHeader.classes).toContain(RIGHT_HEADER_CLASS);
         });
     });
+
+    describe('hover highlighting and node labels', () => {
+        test('highlights full path when hovering nodes and links, then resets on mouseout', async () => {
+            const container = await mountGroup(alluvialData, {
+                highlightedElements: 'full',
+                withTransition: false,
+            });
+
+            const link = container.querySelector('[data-j-alluvial-path]');
+            await fireEvent.mouseOver(link);
+            await nextTick();
+
+            expect(container.querySelectorAll('.lume-alluvial-group__link--faded').length).toBeGreaterThan(0);
+
+            await fireEvent.mouseLeave(container.querySelector('.lume-alluvial-link-group'));
+            await nextTick();
+
+            expect(container.querySelectorAll('.lume-alluvial-group__link--faded')).toHaveLength(0);
+
+            const node = container.querySelector(`[data-id="${MIDDLE_COLUMN_NODE_ID}"]`);
+            await fireEvent.mouseOver(node);
+            await nextTick();
+
+            expect(getNodeClasses(container, MIDDLE_COLUMN_NODE_ID)).not.toContain(FADED_NODE_CLASS);
+
+            await fireEvent.mouseOut(node);
+            await nextTick();
+        });
+
+        test('highlights closest elements when hovering a link', async () => {
+            const container = await mountGroup(alluvialData, {
+                highlightedElements: 'closest',
+                withTransition: false,
+            });
+
+            const link = container.querySelector('[data-j-alluvial-path]');
+            await fireEvent.mouseOver(link);
+            await nextTick();
+
+            expect(container.querySelectorAll('.lume-alluvial-group__link--faded').length).toBeGreaterThan(0);
+
+            await fireEvent.mouseOut(link);
+            await nextTick();
+        });
+
+        test('supports custom highlightedElements callback', async () => {
+            const container = await mountGroup(alluvialData, {
+                highlightedElements: () => ({ nodes: { [FIRST_COLUMN_NODE_ID]: 10 }, links: [] }),
+                withTransition: false,
+            });
+
+            const node = container.querySelector(`[data-id="${FIRST_COLUMN_NODE_ID}"]`);
+            await fireEvent.mouseOver(node);
+            await nextTick();
+
+            expect(getNodeClasses(container, FIRST_COLUMN_NODE_ID)).not.toContain(FADED_NODE_CLASS);
+            expect(getNodeClasses(container, LAST_COLUMN_NODE_ID)).toContain(FADED_NODE_CLASS);
+
+            await fireEvent.mouseOut(node);
+            await nextTick();
+        });
+
+        test('renders foreignObject node labels when nodeLabelMaxWidth is set', async () => {
+            const originalRect = Element.prototype.getBoundingClientRect;
+            let callCount = 0;
+            Element.prototype.getBoundingClientRect = () => {
+                callCount += 1;
+                const width = callCount % 2 === 0 ? 120 : 30;
+                return {
+                    width,
+                    height: 16,
+                    top: 0,
+                    left: 0,
+                    bottom: 16,
+                    right: width,
+                    x: 0,
+                    y: 0,
+                    toJSON: () => ({}),
+                } as DOMRect;
+            };
+
+            try {
+                const container = await mountGroup(alluvialData, {
+                    nodeLabelMaxWidth: 80,
+                    nodeLabelPosition: 'bottom',
+                    nodeLabelAlign: { first: 'left', last: 'right' },
+                });
+
+                await nextTick();
+                await nextTick();
+
+                const foreignObjects = container.querySelectorAll('foreignObject');
+                expect(foreignObjects.length).toBeGreaterThan(0);
+
+                const leftContainer = await mountGroup(alluvialData, {
+                    nodeLabelMaxWidth: 80,
+                    nodeLabelPosition: 'left',
+                    showNodeValues: true,
+                });
+                await nextTick();
+                await nextTick();
+                expect(leftContainer.querySelectorAll('foreignObject').length).toBeGreaterThan(0);
+            } finally {
+                Element.prototype.getBoundingClientRect = originalRect;
+            }
+        });
+
+        test('supports hoveredElementId prop, gradient links, click events, and deriveColorFromIncomingLinks', async () => {
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
+            try {
+                const containerSize = reactive({ width: 0, height: 0 });
+                const derivedData = [
+                    {
+                        ...alluvialData[0],
+                        values: alluvialData[0].values.map(node =>
+                            node.value === LAST_COLUMN_NODE_ID
+                                ? { ...node, color: undefined, deriveColorFromIncomingLinks: true }
+                                : node
+                        ),
+                    },
+                ];
+
+                const { container, emitted, updateProps } = renderChart(LumeAlluvialGroup, {
+                    svg: true,
+                    provide: { chartID: 'test-chart' },
+                    props: {
+                        data: derivedData,
+                        options: { ...defaultOptions, gradient: true, withTransition: false },
+                        containerSize,
+                        hoveredElementId: FIRST_COLUMN_NODE_ID,
+                    },
+                });
+                Object.assign(containerSize, CONTAINER_SIZE);
+                await nextTick();
+                await nextTick();
+
+                expect(getNodeClasses(container, FIRST_COLUMN_NODE_ID)).not.toContain(FADED_NODE_CLASS);
+
+                await updateProps({ hoveredElementId: 'nonexistent-id' });
+                await nextTick();
+                expect(warnSpy).toHaveBeenCalled();
+
+                await updateProps({ hoveredElementId: null });
+                await nextTick();
+
+                const link = container.querySelector('[data-j-alluvial-path]');
+                await fireEvent.click(link);
+                expect(emitted()['link-click']).toHaveLength(1);
+
+                const node = container.querySelector(`[data-id="${FIRST_COLUMN_NODE_ID}"]`);
+                await fireEvent.click(node);
+                expect(emitted()['node-click']).toHaveLength(1);
+            } finally {
+                warnSpy.mockRestore();
+            }
+        });
+    });
 });

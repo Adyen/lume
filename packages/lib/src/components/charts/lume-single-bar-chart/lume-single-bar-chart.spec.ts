@@ -70,4 +70,13 @@ describe('lume-single-bar-chart.vue', () => {
         await updateProps({ data: generateData(1, 5) });
         expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(labels.length);
     });
+
+    test('forwards custom slots to lume-chart', () => {
+        const { container } = renderChart(SingleBarChart, {
+            props: { data, labels, xScale, yScale },
+            slots: { legend: '<div data-test-legend>Single bar legend</div>' },
+        });
+
+        expect(container.querySelector('[data-test-legend]')).not.toBeNull();
+    });
 });

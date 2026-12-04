@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 
 import { useBase, withBase } from './base';
@@ -87,6 +87,38 @@ describe('base.ts', () => {
 
             expect(component.props.data.validator([{ values: [123] }])).toBe(true);
             expect(component.props.data.validator([{ values: [321] }])).toBe(false);
+        });
+
+        test('warns when more than 5 datasets are passed and skips re-computing internal datasets', () => {
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
+            try {
+                const sixDatasets = Array.from({ length: 6 }, (_, i) => ({
+                    values: [i + 1],
+                    label: `Set ${i}`,
+                }));
+                let mixin = null;
+                mount({
+                    template: '<div></div>',
+                    setup() {
+                        mixin = useBase(computed(() => sixDatasets));
+                        return mixin;
+                    },
+                });
+                const firstPass = mixin.internalData.value;
+                expect(warnSpy).toHaveBeenCalled();
+
+                let secondMixin = null;
+                mount({
+                    template: '<div></div>',
+                    setup() {
+                        secondMixin = useBase(computed(() => firstPass));
+                        return secondMixin;
+                    },
+                });
+                expect(secondMixin.internalData.value[0]).toBe(firstPass[0]);
+            } finally {
+                warnSpy.mockRestore();
+            }
         });
     });
 });

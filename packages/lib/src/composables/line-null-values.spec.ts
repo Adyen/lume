@@ -1,16 +1,20 @@
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { scaleLinear } from 'd3';
 import { mount } from '@vue/test-utils';
 
 import { useLineNullValues } from './line-null-values';
 
 import { data } from '@test/unit/mock-data';
 
-const getMixin = localData => {
+const getMixin = (localData, yScale?) => {
     let mixin = null;
     mount({
         template: '<div></div>',
         setup() {
-            mixin = useLineNullValues(computed(() => localData));
+            mixin = useLineNullValues(
+                computed(() => localData),
+                yScale ? ref(yScale) : undefined
+            );
             return mixin;
         },
     });
@@ -50,5 +54,35 @@ describe('line-null-values.ts', () => {
         const nextValue = mixin.computedLineData.value[0].values[mutatedIndex + 1].value;
         const expectedInterpolatedValue = (prevValue + nextValue) / 2;
         expect(mixin.computedLineData.value[0].values[mutatedIndex].value).toEqual(expectedInterpolatedValue);
+    });
+
+    test('should handle leading, consecutive, and descending null intervals', () => {
+        const localData = [
+            {
+                values: [{ value: null }, { value: 500 }, { value: null }, { value: null }, { value: 200 }],
+                label: 'descending',
+            },
+        ];
+        const yScale = scaleLinear().domain([1000, 50]).range([0, 100]);
+        const mixin = getMixin(localData, yScale);
+        const values = mixin.computedLineData.value[0].values;
+
+        // Leading null falls back to yScale domain[1] (50)
+        expect(values[0].value).toBe(50);
+        expect(values[0].isNull).toBe(true);
+
+        // Consecutive descending nulls interpolate linearly between 500 and 200
+        expect(values[2].value).toBe(400);
+        expect(values[3].value).toBe(300);
+        expect(mixin.computedLineData.value[0].isDashed(2)).toBe(true);
+        expect(mixin.computedLineData.value[0].isDashed(3)).toBe(true);
+        expect(mixin.computedLineData.value[0].isDashed(4)).toBe(true);
+    });
+
+    test('should default leading null to 0 when yScale is not provided', () => {
+        const localData = [{ values: [null, { value: 100 }], label: 'leading-null' }];
+        const mixin = getMixin(localData);
+
+        expect(mixin.computedLineData.value[0].values[0].value).toBe(0);
     });
 });
