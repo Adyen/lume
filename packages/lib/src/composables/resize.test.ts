@@ -29,7 +29,7 @@ const getResizeMixin = (children: string) => {
 describe('resize.ts', () => {
     const spy = useCustomResizeObserver(newDimensions.dimensions);
 
-    test('should return expected object state and ref', async () => {
+    test('should observe the element and update resize state when the element resizes', async () => {
         const { container, mixin } = getResizeMixin('<div ref="resizeRef" data-j-resize-root></div>');
 
         const el = container.querySelector('[data-j-resize-root]');
@@ -43,14 +43,14 @@ describe('resize.ts', () => {
         expect(spy).not.toHaveBeenCalledWith('unobserve');
     });
 
-    test('should call the unobserve method when component is being destroyed', () => {
+    test('should unobserve the element when the component is unmounted', () => {
         const { unmount } = getResizeMixin('<div ref="resizeRef" data-j-resize-root></div>');
 
         unmount();
         expect(spy).toHaveBeenCalledWith('unobserve');
     });
 
-    test('should call the resize observer callback when element is being resized', () => {
+    test('should update dimensions when the element emits a resize event', () => {
         const { mixin } = getResizeMixin('<div ref="resizeRef" data-j-resize-root></div>');
         expect(mixin.resizeState.dimensions).not.toEqual({
             width: 123,

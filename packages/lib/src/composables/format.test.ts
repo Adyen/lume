@@ -7,13 +7,13 @@ describe('format.ts', () => {
     });
 
     describe('d3 formatter', () => {
-        test('should format with d3Format', () => {
+        test('should format percentages when a d3 format string is provided', () => {
             const formatValue = useFormat('~p'); // percentage
 
             expect(formatValue(0.1)).toBe('10%');
         });
 
-        test('should warn if invalid value and not format', () => {
+        test('should warn and return unchanged values when the format string is invalid', () => {
             const spy = vi.spyOn(console, 'warn');
 
             const formatValue = useFormat('d293nc df'); // invalid
@@ -26,7 +26,7 @@ describe('format.ts', () => {
     describe('custom formatter', () => {
         const customFormatter = vi.fn(v => 'test ' + v);
 
-        test('should use custom formatter', () => {
+        test('should call the custom formatter when a function is provided', () => {
             const formatValue = useFormat(customFormatter);
 
             expect(formatValue(1)).toBe('test 1');
@@ -35,7 +35,7 @@ describe('format.ts', () => {
     });
 
     describe('invalid formatter', () => {
-        test('should not format if null', () => {
+        test('should return unchanged values when the formatter is null', () => {
             // eslint-disable-next-line @typescript-eslint/ban-ts-comment
             // @ts-ignore
             const formatValue = useFormat(null);
@@ -43,7 +43,7 @@ describe('format.ts', () => {
             expect(formatValue(1)).toBe(1);
         });
 
-        test('should not format if undefined', () => {
+        test('should return unchanged values when the formatter is undefined', () => {
             // eslint-disable-next-line @typescript-eslint/ban-ts-comment
             // @ts-ignore
             const formatValue = useFormat();

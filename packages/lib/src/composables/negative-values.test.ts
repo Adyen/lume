@@ -33,7 +33,7 @@ const getMixin = (orientation: Orientation, useNegative = false) => {
 };
 
 describe('negative-values.ts', () => {
-    test('should spot negative values', () => {
+    test('should detect negative values when the dataset contains them', () => {
         const negativeData = data.map(({ values }) => ({
             values: values.map(({ value }) => ({ value: -1 * Math.abs(value) })),
         }));
@@ -42,7 +42,7 @@ describe('negative-values.ts', () => {
         expect(hasNegativeValues.value).toEqual(true);
     });
 
-    test('should not spot negative values if there are none', () => {
+    test('should report no negative values when all values are positive', () => {
         const positiveData = data.map(({ values }) => ({
             values: values.map(({ value }) => ({ value: Math.abs(value) })),
         }));
@@ -53,7 +53,7 @@ describe('negative-values.ts', () => {
 
     describe('with vertical orientation', () => {
         const orientation: Orientation = 'vertical';
-        test('should return expected object', () => {
+        test('should cover the container when orientation is vertical and values are positive', () => {
             const mixin = getMixin(orientation);
 
             expect(mixin).toBeTruthy();
@@ -67,7 +67,7 @@ describe('negative-values.ts', () => {
             expect(mixin.negativeBarAttributes.value.transform).toEqual('translate(0, 0)');
         });
 
-        test('should return expected object with negative values', async () => {
+        test('should cover the lower half when orientation is vertical and values are negative', async () => {
             const mixin = getMixin(orientation, true);
 
             await nextTick();
@@ -80,7 +80,7 @@ describe('negative-values.ts', () => {
 
     describe('with horizontal orientation', () => {
         const orientation: Orientation = 'horizontal';
-        test('should return expected object', () => {
+        test('should return zero bar width when orientation is horizontal and values are positive', () => {
             const mixin = getMixin(orientation);
 
             expect(mixin).toBeTruthy();
@@ -94,7 +94,7 @@ describe('negative-values.ts', () => {
             expect(mixin.negativeBarAttributes.value.transform).toEqual('translate(0, 0)');
         });
 
-        test('should return expected object with negative values', async () => {
+        test('should retain zero bar width when orientation is horizontal and values are negative', async () => {
             const mixin = getMixin(orientation, true);
 
             await nextTick();

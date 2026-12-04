@@ -48,7 +48,7 @@ const getTooltipMixin = () => {
 
 describe('tooltip.ts', () => {
     describe('useTooltipAnchors', () => {
-        test('should return expected object with orientation vertical', () => {
+        test('should position tooltip anchors when orientation is vertical', () => {
             const expected = { cy: 80, cx: 45.714285714285715 };
             const anchors = ref([]);
             const mixin = getTooltipAnchorsMixin(anchors, xScale, yScale, labels, orientation);
@@ -57,14 +57,14 @@ describe('tooltip.ts', () => {
             expect(anchors.value[0]).toEqual(expected);
         });
 
-        test('should return formatted tooltip items', () => {
+        test('should return tooltip values when a dataset index is provided', () => {
             const { getTooltipItems } = useTooltipItems(ref(data));
 
             expect(getTooltipItems.value(0)[0]).toHaveProperty('value');
             expect(getTooltipItems.value(0)[0].value).toEqual(10);
         });
 
-        test('should return expected object with orientation horizontal', () => {
+        test('should position tooltip anchors when orientation is horizontal', () => {
             const expected = { cy: 45.714285714285715, cx: 80 };
             const anchors = ref([]);
             const mixin = getTooltipAnchorsMixin(anchors, yScale, xScale, labels, 'horizontal');
@@ -75,7 +75,7 @@ describe('tooltip.ts', () => {
     });
 
     describe('useTooltip', () => {
-        test('should instantiate expected object', () => {
+        test('should initialize a closed tooltip when created', () => {
             const mixin = getTooltipMixin();
 
             expect(mixin.tooltipConfig).toEqual({
@@ -84,7 +84,7 @@ describe('tooltip.ts', () => {
             });
         });
 
-        test('should toggle the state with showTooltip and hideTooltip methods', () => {
+        test('should open and close the tooltip when showTooltip and hideTooltip are called', () => {
             const mixin = getTooltipMixin();
             const el = document.createElement('div');
 

@@ -15,8 +15,8 @@ const getMixin = () => {
     return mixin;
 };
 
-describe('props.ts', () => {
-    test('should return expected object', () => {
+describe('group-props.ts', () => {
+    test('should return group prop definitions when initialized', () => {
         const mixin = getMixin();
 
         expect(mixin).toHaveProperty('data');

@@ -11,8 +11,8 @@ const pathDefinition = getLinePathDefinition(1, [data[0].values[0].value, data[0
 
 const props = { pathDefinition: pathDefinition.value, xScale };
 
-describe('lume-line.vue', () => {
-    test('mounts component', () => {
+describe('LumeLine', () => {
+    test('should render a solid line when dashed is omitted', () => {
         const { container } = renderChart(LumeLine, { svg: true, props });
 
         const el = container.querySelector('[data-j-line]');
@@ -20,7 +20,7 @@ describe('lume-line.vue', () => {
         expect(el.classList.contains('lume-line--dashed')).toBe(false);
     });
 
-    test('mounts component and sets dashed line to true', () => {
+    test('should apply the dashed class when dashed is true', () => {
         const { container } = renderChart(LumeLine, {
             svg: true,
             props: { ...props, dashed: true },
@@ -31,7 +31,7 @@ describe('lume-line.vue', () => {
         expect(el.classList.contains('lume-stroke--skyblue')).toBe(true);
     });
 
-    test('mounts component with custom color', () => {
+    test('should apply the stroke color when a custom color is provided', () => {
         const color = '02';
         const { container } = renderChart(LumeLine, {
             svg: true,
@@ -43,7 +43,7 @@ describe('lume-line.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `click` if user clicks a line', async () => {
+        it('should emit click when user clicks a line', async () => {
             const { container, emitted } = renderChart(LumeLine, { svg: true, props });
 
             await fireEvent.click(container.querySelector('path.lume-line'));

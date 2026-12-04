@@ -8,8 +8,8 @@ const numberOfPositiveBars = 5;
 const numberOfNegativeBars = 2;
 const totalNumberOfBars = data[0].values.length;
 
-describe('lume-single-bar-chart.vue', () => {
-    test('mounts component and renders bars with default vertical orientation', () => {
+describe('LumeSingleBarChart', () => {
+    test('should render bars when mounted with default vertical orientation', () => {
         const { container } = renderChart(SingleBarChart, {
             props: { data, labels, xScale, yScale },
         });
@@ -22,7 +22,7 @@ describe('lume-single-bar-chart.vue', () => {
         expect(bars[0].classList.contains('lume-bar--transition-height')).toBe(true);
     });
 
-    test('should display single bar chart with positive, negative and null bars', () => {
+    test('should mark negative bars when the dataset contains positive, negative and null values', () => {
         const { container } = renderChart(SingleBarChart, {
             props: { data, labels, xScale, yScale },
         });
@@ -43,7 +43,7 @@ describe('lume-single-bar-chart.vue', () => {
         expect(isNegative(bars[5])).toBe(false);
     });
 
-    test('should not display any bar with empty dataset', () => {
+    test('should render no bars when the dataset is empty', () => {
         const { container } = renderChart(SingleBarChart, {
             props: {
                 data: [{ values: [] }],
@@ -56,7 +56,7 @@ describe('lume-single-bar-chart.vue', () => {
         expect(container.querySelectorAll('[data-j-single-bar-chart] [data-j-lume-bar]')).toHaveLength(0);
     });
 
-    test('updates rendered bars when dataset prop changes', async () => {
+    test('should update rendered bars when dataset prop changes', async () => {
         const { container, updateProps } = renderChart(SingleBarChart, {
             props: { data: [], labels, xScale, yScale },
         });
@@ -71,7 +71,7 @@ describe('lume-single-bar-chart.vue', () => {
         expect(container.querySelectorAll('[data-j-lume-bar]')).toHaveLength(labels.length);
     });
 
-    test('forwards custom slots to lume-chart', () => {
+    test('should forward custom slots when provided', () => {
         const { container } = renderChart(SingleBarChart, {
             props: { data, labels, xScale, yScale },
             slots: { legend: '<div data-test-legend>Single bar legend</div>' },

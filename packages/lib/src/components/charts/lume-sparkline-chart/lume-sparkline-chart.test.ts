@@ -10,11 +10,11 @@ import { data, labels, xScale } from '@test/unit/mock-data';
 
 import { options as defaultOptions } from './defaults';
 
-describe('lume-sparkline.vue', () => {
+describe('LumeSparklineChart', () => {
     useCustomResizeObserver();
     useCustomBoundingRectClient();
 
-    test('mounts component and renders sparkline area with default classes', async () => {
+    test('should render the sparkline area with default classes when mounted with default options', async () => {
         // Note that we rely on the values coming back from the getBoundingRectClient() method, but we need to mock it
         // so that we get a non-zero value, passing consecutive steps. In jsdom the values coming back will always be zero
         const { container } = renderChart(LumeSparkline, {
@@ -39,7 +39,7 @@ describe('lume-sparkline.vue', () => {
         expect(areaPath.classList.contains('sparkline-chart__area--transition')).toBe(true);
     });
 
-    test('mounts component and sets custom area color', async () => {
+    test('should apply a custom area color when provided in the dataset', async () => {
         const areaColor = '02';
         const mutatedData = JSON.parse(JSON.stringify(data));
         mutatedData[0].areaColor = areaColor;
@@ -62,7 +62,7 @@ describe('lume-sparkline.vue', () => {
         expect(areaPath.classList.contains(`lume-fill--${areaColor}`)).toBe(true);
     });
 
-    test('transition to be disabled when the withTransition option is set to false', async () => {
+    test('should disable area transitions when withTransition is false', async () => {
         const { container } = renderChart(LumeSparkline, {
             props: {
                 data,
@@ -83,7 +83,7 @@ describe('lume-sparkline.vue', () => {
         expect(areaPath.classList.contains('sparkline-chart__area--transition')).toBe(false);
     });
 
-    test('handles empty data and showArea: false without rendering area', async () => {
+    test('should hide the area and forward slots when data is empty and showArea is false', async () => {
         const { container } = renderChart(LumeSparkline, {
             props: {
                 data: [],
@@ -101,7 +101,7 @@ describe('lume-sparkline.vue', () => {
         expect(container.querySelector('[data-test-legend]')).not.toBeNull();
     });
 
-    test('generates default linear xScale when xScale prop is omitted', async () => {
+    test('should render the sparkline area with a default scale when xScale is omitted', async () => {
         const { container } = renderChart(LumeSparkline, {
             props: {
                 data,

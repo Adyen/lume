@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
+import { defineComponent } from 'vue';
 import { waitFor } from '@testing-library/vue';
 import BarChart from './lume-bar-chart.vue';
 
@@ -9,8 +10,8 @@ const numberOfSets = 2;
 const numberOfBars = singleSetData[0].values.length;
 const multiSetData = generateData(numberOfSets, singleSetData[0].values.length);
 
-describe('lume-bar-chart.vue', () => {
-    test('should display single bar chart', async () => {
+describe('LumeBarChart', () => {
+    test('should render a single bar chart when mounted with one dataset', async () => {
         const { container } = renderChart(BarChart, {
             props: {
                 data: singleSetData,
@@ -27,7 +28,7 @@ describe('lume-bar-chart.vue', () => {
         });
     });
 
-    test('should display grouped bar chart', async () => {
+    test('should render a grouped bar chart when type is grouped', async () => {
         const { container } = renderChart(BarChart, {
             props: {
                 data: multiSetData,
@@ -45,7 +46,7 @@ describe('lume-bar-chart.vue', () => {
         });
     });
 
-    test('should display stacked bar chart', async () => {
+    test('should render a stacked bar chart when type is stacked', async () => {
         const { container } = renderChart(BarChart, {
             props: {
                 data: multiSetData,
@@ -63,7 +64,7 @@ describe('lume-bar-chart.vue', () => {
         });
     });
 
-    test('forwards custom slots to rendered bar chart', async () => {
+    test('should forward custom slots when provided', async () => {
         const { container } = renderChart(BarChart, {
             props: { data: multiSetData, type: 'stacked', labels, xScale, yScale },
             slots: { legend: '<div data-test-legend>Bar legend</div>' },
@@ -74,22 +75,24 @@ describe('lume-bar-chart.vue', () => {
         });
     });
 
-    test.skip('should throw an error when type is not applied for multiset', () => {
-        const spy = vi.spyOn(console, 'error').mockImplementation(vi.fn);
-        try {
-            expect(() =>
-                renderChart(BarChart, {
-                    props: {
-                        data: multiSetData,
-                        labels,
-                        xScale,
-                        yScale,
-                    },
-                })
-            ).toThrowError("Bar chart needs a type when there's multiple datasets.");
-            expect(spy).toHaveBeenCalled();
-        } finally {
-            spy.mockRestore();
-        }
+    test('should throw an error when type is omitted for multiple datasets', () => {
+        let capturedError: Error | null = null;
+
+        const ErrorBoundary = defineComponent({
+            components: { BarChart },
+            setup() {
+                return { data: multiSetData, labels, xScale, yScale };
+            },
+            errorCaptured(err: Error) {
+                capturedError = err;
+                return false;
+            },
+            template: '<BarChart :data="data" :labels="labels" :x-scale="xScale" :y-scale="yScale" />',
+        });
+
+        const { container } = renderChart(ErrorBoundary);
+
+        expect(capturedError?.message).toBe("Bar chart needs a type when there's multiple datasets.");
+        expect(container.querySelector('[data-j-lume-bar]')).toBeNull();
     });
 });

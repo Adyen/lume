@@ -33,7 +33,7 @@ const getMixin = (inputData, orientation: Orientation = 'horizontal', options: C
 
 describe('scales.ts', () => {
     describe('getMixin', () => {
-        test('should return expected object', () => {
+        test('should return value and label scales when orientation is horizontal', () => {
             const mixin = getMixin(data);
 
             expect(mixin).toBeTruthy();
@@ -46,7 +46,7 @@ describe('scales.ts', () => {
             expect(mixin.yScale.value?.range()).toEqual([0, containerSize.height]);
         });
 
-        test('should return expected object with custom orientation', () => {
+        test('should swap value and label scales when orientation is vertical', () => {
             const mixin = getMixin(data, 'vertical');
 
             expect(mixin).toBeTruthy();
@@ -59,7 +59,7 @@ describe('scales.ts', () => {
             expect(mixin.xScale.value?.range()).toEqual([0, containerSize.width]);
         });
 
-        test('should start scale on lowest value in dataset', () => {
+        test('should start at the lowest value when startOnZero is false', () => {
             const mixin = getMixin(aboveZeroDataSet, 'horizontal', {
                 startOnZero: false,
             });
@@ -69,7 +69,7 @@ describe('scales.ts', () => {
             );
         });
 
-        test('should start scale on 0', () => {
+        test('should start at zero when startOnZero is true', () => {
             const mixin = getMixin(aboveZeroDataSet, 'horizontal', {
                 startOnZero: true,
             });
@@ -87,7 +87,7 @@ describe('scales.ts', () => {
     });
 
     describe('withScales', () => {
-        test('should return expected properties', () => {
+        test('should default scales to null when mounting with scale props', () => {
             const wrapper = mount({
                 template: '<div></div>',
                 props: {
@@ -100,20 +100,20 @@ describe('scales.ts', () => {
     });
 
     describe('isScale', () => {
-        test('should confirm that the scales are of the type Scale', () => {
+        test('should return true when the argument is a scale', () => {
             const { xScale, yScale } = getMixin(data);
 
             expect(isScale(xScale.value)).toBe(true);
             expect(isScale(yScale.value)).toBe(true);
         });
 
-        test('should return false if provided argument is not of type Scale', () => {
+        test('should return false when the argument is null', () => {
             expect(isScale(null)).toBe(false);
         });
     });
 
     describe('getXByIndex', () => {
-        test('should give correct x value by index', () => {
+        test('should return the x coordinate when given an index for linear or band scales', () => {
             const index = 1;
             const { xScale, yScale } = getMixin(data);
 
@@ -125,7 +125,7 @@ describe('scales.ts', () => {
     });
 
     describe('getPaddedScale', () => {
-        test('should return scale with horizontal padding as padding if so indicated', () => {
+        test('should apply horizontal padding when orientation is horizontal', () => {
             const { yScale } = getMixin(data);
 
             const paddedScale = getPaddedScale(yScale.value, 'horizontal');
@@ -133,7 +133,7 @@ describe('scales.ts', () => {
             expect(paddedScale.paddingOuter()).toEqual(PADDING_HORIZONTAL);
         });
 
-        test('should return scale with vertical padding as padding if so indicated', () => {
+        test('should apply vertical padding when orientation is vertical', () => {
             const { yScale } = getMixin(data);
 
             const paddedScale = getPaddedScale(yScale.value, 'vertical');
@@ -141,7 +141,7 @@ describe('scales.ts', () => {
             expect(paddedScale.paddingOuter()).toEqual(PADDING_VERTICAL);
         });
 
-        test('should return scale with custom padding', () => {
+        test('should apply custom inner and outer padding when padding is provided', () => {
             const { yScale } = getMixin(data);
 
             const paddedScale = getPaddedScale(yScale.value, 'horizontal', {
@@ -152,7 +152,7 @@ describe('scales.ts', () => {
             expect(paddedScale.paddingOuter()).toEqual(1);
         });
 
-        test('should return scale with custom paddingInner', () => {
+        test('should override inner padding when paddingInner is provided', () => {
             const { yScale } = getMixin(data);
 
             const paddedScale = getPaddedScale(yScale.value, 'vertical', {
@@ -163,7 +163,7 @@ describe('scales.ts', () => {
             expect(paddedScale.paddingOuter()).toEqual(PADDING_VERTICAL);
         });
 
-        test('should return scale with custom paddingOuter', () => {
+        test('should override outer padding when paddingOuter is provided', () => {
             const { yScale } = getMixin(data);
 
             const paddedScale = getPaddedScale(yScale.value, 'vertical', {
@@ -174,7 +174,7 @@ describe('scales.ts', () => {
             expect(paddedScale.paddingOuter()).toEqual(1);
         });
 
-        test('handles empty values and all-negative values with startOnZero', () => {
+        test('should start at zero when values are null or negative and startOnZero is enabled', () => {
             const emptyMixin = getMixin([{ values: [{ value: null }] }], 'vertical');
             expect(emptyMixin.yScale.value.domain()).toEqual([0, 0]);
 
