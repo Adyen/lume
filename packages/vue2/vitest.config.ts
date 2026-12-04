@@ -10,7 +10,7 @@ export default defineConfig({
     },
     test: {
         globals: true,
-        include: ['../lib/src/**/*.spec.{js,ts}'],
+        include: ['../lib/src/**/*.test.ts'],
         setupFiles: ['../lib/test/config/setupTests.ts'],
         environment: 'jsdom',
         coverage: createCoverageConfig(),

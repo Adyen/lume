@@ -22,7 +22,7 @@ const getMixin = (orientation: Orientation = 'horizontal') => {
 
 describe('base.ts', () => {
     describe('getMixin', () => {
-        test('should return expected object', async () => {
+        test('should expose data and container sizing when initialized', async () => {
             const mixin = getMixin();
 
             expect(mixin).toBeTruthy();
@@ -35,7 +35,7 @@ describe('base.ts', () => {
             expect(mixin).toHaveProperty('updateSize');
         });
 
-        test('should change width and height of containerSize with vertical orientation', () => {
+        test('should update width and height when orientation is vertical', () => {
             const containerSize = { width: 123, height: 234 };
             const mixin = getMixin('vertical');
 
@@ -44,7 +44,7 @@ describe('base.ts', () => {
             expect(mixin.containerSize).toEqual(containerSize);
         });
 
-        test('should change width only of containerSize with horizontal orientation', () => {
+        test('should update only width when orientation is horizontal', () => {
             const containerSize = { width: 123, height: 234 };
             const mixin = getMixin();
 
@@ -56,7 +56,7 @@ describe('base.ts', () => {
     });
 
     describe('withBase', () => {
-        test('should not have labels as a required property', () => {
+        test('should allow omitted labels when mounting with base props', () => {
             let mixin = null;
 
             const wrapper = mount(
@@ -76,7 +76,7 @@ describe('base.ts', () => {
             expect(wrapper.vm.$props.labels).toEqual(undefined);
         });
 
-        test('should run custom validator on prop', () => {
+        test('should validate data when a custom validator is provided', () => {
             const component = {
                 template: '<div></div>',
                 props: {
@@ -89,7 +89,7 @@ describe('base.ts', () => {
             expect(component.props.data.validator([{ values: [321] }])).toBe(false);
         });
 
-        test('warns when more than 5 datasets are passed and skips re-computing internal datasets', () => {
+        test('should warn and reuse internal datasets when more than five datasets are passed', () => {
             const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
             try {
                 const sixDatasets = Array.from({ length: 6 }, (_, i) => ({

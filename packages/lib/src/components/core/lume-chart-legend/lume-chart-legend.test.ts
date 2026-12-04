@@ -6,8 +6,8 @@ import LumeLegend from './lume-chart-legend.vue';
 import { renderChart } from '@test/unit/render-chart';
 import { generateData } from '@test/unit/mock-data';
 
-describe('lume-chart-legend.vue', () => {
-    test('mounts component', () => {
+describe('LumeChartLegend', () => {
+    test('should render a symbol for each dataset when data is provided', () => {
         const numberOfSets = 3;
         const data = generateData(numberOfSets, 7, 1000, false, false, true);
         const { container } = renderChart(LumeLegend, { props: { data } });
@@ -16,7 +16,7 @@ describe('lume-chart-legend.vue', () => {
         expect(container.querySelectorAll('[data-j-chart-legend__symbol]')).toHaveLength(numberOfSets);
     });
 
-    test('validation fails when color is not specified', () => {
+    test('should reject data when color is missing', () => {
         const data = generateData(1, 7, 1000, false, false, false);
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -24,7 +24,7 @@ describe('lume-chart-legend.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `click` if user clicks a legend item', async () => {
+        it('should emit click with item details when user clicks a legend item', async () => {
             const data = generateData(3, 7, 1000, false, false, true);
             const { container, emitted } = renderChart(LumeLegend, { props: { data } });
 
@@ -43,7 +43,7 @@ describe('lume-chart-legend.vue', () => {
             expect(eventPayload).toHaveProperty('event');
         });
 
-        it('should dispatch `mouseenter` if user mouses over a legend item', async () => {
+        it('should emit mouseenter with item details when pointer enters a legend item', async () => {
             const data = generateData(3, 7, 1000, false, false, true);
             const { container, emitted } = renderChart(LumeLegend, { props: { data } });
 
@@ -62,7 +62,7 @@ describe('lume-chart-legend.vue', () => {
             expect(eventPayload).toHaveProperty('event');
         });
 
-        it('should dispatch `mouseleave` if user mouses away from the legend', async () => {
+        it('should emit mouseleave when pointer leaves the legend', async () => {
             const data = generateData(3, 7, 1000, false, false, true);
             const { container, emitted } = renderChart(LumeLegend, { props: { data } });
 

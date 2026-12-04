@@ -18,7 +18,7 @@ const getMixin = (options = {}, defaultOptions = {}) => {
 
 describe('options.ts', () => {
     describe('useOptions', () => {
-        test('should return expected object', async () => {
+        test('should return empty reactive options when no options are provided', async () => {
             const mixin = getMixin();
 
             expect(mixin).toHaveProperty('allOptions');
@@ -26,28 +26,28 @@ describe('options.ts', () => {
             expect(mixin.allOptions.value).toEqual({});
         });
 
-        test('should return expected object with custom options', async () => {
+        test('should return custom options when options are provided as a ref', async () => {
             const options = ref({ some: 'thing' });
             const mixin = getMixin(options);
 
             expect(mixin.allOptions.value).toEqual(options.value);
         });
 
-        test('should return expected object with custom defaultOptions as Ref', async () => {
+        test('should use default options when defaults are provided as a ref', async () => {
             const defaultOptions = ref({ some: 'thing' });
             const mixin = getMixin({}, defaultOptions);
 
             expect(mixin.allOptions.value).toEqual(defaultOptions.value);
         });
 
-        test('should return expected object with custom defaultOptions not as Ref', async () => {
+        test('should use default options when defaults are provided as an object', async () => {
             const defaultOptions = { some: 'thing' };
             const mixin = getMixin({}, defaultOptions);
 
             expect(mixin.allOptions.value).toEqual(defaultOptions);
         });
 
-        test('should return expected object options overwriting defaultOptions', async () => {
+        test('should override defaults when custom options share the same keys', async () => {
             const options = ref({ some: 'thing else' });
             const defaultOptions = ref({ some: 'thing' });
             const mixin = getMixin(options, defaultOptions);
@@ -57,7 +57,7 @@ describe('options.ts', () => {
     });
 
     describe('withOptions', () => {
-        test('should return expected object', () => {
+        test('should default options to an empty object when mounting with option props', () => {
             const component = mount({
                 template: '<div></div>',
                 props: {

@@ -12,11 +12,11 @@ const defaultProps = {
     yScale,
 };
 
-describe('lume-chart.vue', () => {
+describe('LumeChart', () => {
     useCustomResizeObserver();
     useCustomBoundingRectClient();
 
-    test('mounts component and sets prop values', () => {
+    test('should render without a tooltip when mounted with data', () => {
         const { container } = renderChart(LumeChart, {
             slots: {
                 groups: 'Mock groups',
@@ -29,7 +29,7 @@ describe('lume-chart.vue', () => {
         expect(el.querySelector('[data-j-lume-chart__tooltip]')).toBeNull();
     });
 
-    test('mounts component with empty (null) data', () => {
+    test('should render without a tooltip when values are null', () => {
         const { container } = renderChart(LumeChart, {
             slots: {
                 groups: 'Mock groups',
@@ -50,7 +50,7 @@ describe('lume-chart.vue', () => {
         expect(el.querySelector('[data-j-lume-chart__tooltip]')).toBeNull();
     });
 
-    test('mounts component with tooltip disabled', () => {
+    test('should hide the tooltip when withTooltip is false', () => {
         const { container } = renderChart(LumeChart, {
             slots: {
                 groups: 'Mock groups',
@@ -66,7 +66,7 @@ describe('lume-chart.vue', () => {
         expect(container.querySelector('[data-j-lume-chart__tooltip]')).toBeNull();
     });
 
-    test('mounts component with axes disabled', () => {
+    test('should hide axes when withAxes is false', () => {
         const { container } = renderChart(LumeChart, {
             slots: {
                 groups: 'Mock groups',
@@ -82,7 +82,7 @@ describe('lume-chart.vue', () => {
         expect(container.querySelector('[data-j-lume-chart__axes]')).toBeNull();
     });
 
-    test('mounts component with negative values', () => {
+    test('should render the negative values region when data contains negative values', () => {
         const { container } = renderChart(LumeChart, {
             slots: {
                 groups: 'Mock groups',
@@ -100,7 +100,7 @@ describe('lume-chart.vue', () => {
         expect(container.querySelector('[data-j-lume-chart__negative-values]')).not.toBeNull();
     });
 
-    test('should propagate click event to parent, coming from the legend', async () => {
+    test('should emit legend-click when user clicks a legend item', async () => {
         const { container, emitted } = renderChart(LumeChart, {
             slots: {
                 groups: 'Mock groups',
@@ -114,7 +114,7 @@ describe('lume-chart.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `rendered` once when mounted', () => {
+        it('should emit rendered once when mounted', () => {
             const { emitted } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: defaultProps,
@@ -124,7 +124,7 @@ describe('lume-chart.vue', () => {
             expect(emitted().rendered).toHaveLength(1);
         });
 
-        it('should dispatch `resize` when chart container size changes', async () => {
+        it('should emit resize when chart container size changes', async () => {
             const { container, emitted } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: defaultProps,
@@ -138,7 +138,7 @@ describe('lume-chart.vue', () => {
             expect(emitted().resize.length).toBeGreaterThan(initialCount);
         });
 
-        it('should dispatch `data-changed` if provided data changes', async () => {
+        it('should emit data-changed when data changes', async () => {
             const { emitted, updateProps } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: defaultProps,
@@ -150,7 +150,7 @@ describe('lume-chart.vue', () => {
             expect(emitted()['data-changed']).toHaveLength(1);
         });
 
-        it('should dispatch `labels-changed` if provided labels changes', async () => {
+        it('should emit labels-changed when labels change', async () => {
             const { emitted, updateProps } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: defaultProps,
@@ -162,7 +162,7 @@ describe('lume-chart.vue', () => {
             expect(emitted()['labels-changed']).toHaveLength(1);
         });
 
-        it('should dispatch `chart-click` if user clicks somewhere in the SVG element', async () => {
+        it('should emit chart-click when user clicks the SVG container', async () => {
             const { container, emitted } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: defaultProps,
@@ -174,7 +174,7 @@ describe('lume-chart.vue', () => {
             expect(emitted()['chart-click']).toHaveLength(1);
         });
 
-        it('should dispatch `chart-mouseenter` if user moves mouse over the SVG element', async () => {
+        it('should emit chart-mouseenter when pointer enters the SVG container', async () => {
             const { container, emitted } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: defaultProps,
@@ -186,7 +186,7 @@ describe('lume-chart.vue', () => {
             expect(emitted()['chart-mouseenter']).toHaveLength(1);
         });
 
-        it('should dispatch `chart-mouseleave` if user moves mouse over the SVG element', async () => {
+        it('should emit chart-mouseleave when pointer leaves the SVG container', async () => {
             const { container, emitted } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: defaultProps,
@@ -201,7 +201,7 @@ describe('lume-chart.vue', () => {
         });
 
         describe('Events API - Axes, Legend', () => {
-            it('should dispatch `axis-` events if user clicks or hovers any axis', async () => {
+            it('should emit axis events when user clicks or hovers an axis', async () => {
                 const { container, emitted } = renderChart(LumeChart, {
                     slots: { groups: 'Mock groups' },
                     props: defaultProps,
@@ -230,7 +230,7 @@ describe('lume-chart.vue', () => {
                 expect(emitted()['axis-mouseleave']).toHaveLength(2);
             });
 
-            it('should dispatch `legend-` events if user clicks or hovers the chart legend', async () => {
+            it('should emit legend events when user clicks or hovers the legend', async () => {
                 const { container, emitted } = renderChart(LumeChart, {
                     slots: { groups: 'Mock groups' },
                     props: defaultProps,
@@ -256,7 +256,7 @@ describe('lume-chart.vue', () => {
     });
 
     describe('Hover, Tooltip & External hoveredIndex', () => {
-        test('opens and hides tooltip via external hoveredIndex prop', async () => {
+        test('should show and hide the tooltip when external hoveredIndex changes', async () => {
             const { container, emitted, updateProps } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: { ...defaultProps, hoveredIndex: -1 },
@@ -276,7 +276,7 @@ describe('lume-chart.vue', () => {
             });
         });
 
-        test('warns when external hoveredIndex is out of bounds', async () => {
+        test('should warn when external hoveredIndex is out of bounds', async () => {
             const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
             try {
                 const { updateProps } = renderChart(LumeChart, {
@@ -291,7 +291,7 @@ describe('lume-chart.vue', () => {
             }
         });
 
-        test('respects withHover: false and skips duplicate hover index', async () => {
+        test('should ignore hover events when withHover is false', async () => {
             const { container, emitted } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: { ...defaultProps, options: { withHover: false } },
@@ -303,7 +303,7 @@ describe('lume-chart.vue', () => {
             expect(emitted()['hovered-index-changed']).toBeUndefined();
         });
 
-        test('supports tooltipOptions targetElement self, custom element, and withPointerEvents', async () => {
+        test('should hide the interactive tooltip when pointer leaves the tooltip', async () => {
             const { container, emitted } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
                 props: {
@@ -338,7 +338,7 @@ describe('lume-chart.vue', () => {
             });
         });
 
-        test('supports custom tooltip targetElement and hides tooltip on chart mouseleave', async () => {
+        test('should hide the custom-target tooltip when pointer leaves the chart', async () => {
             const customTarget = document.createElement('div');
             const { container } = renderChart(LumeChart, {
                 slots: { groups: 'Mock groups' },
@@ -364,7 +364,7 @@ describe('lume-chart.vue', () => {
             });
         });
 
-        test('logs an error when mounted without groups slot', () => {
+        test('should log an error when the groups slot is missing', () => {
             const errorSpy = vi.spyOn(console, 'error').mockImplementation(vi.fn);
             try {
                 renderChart(LumeChart, { props: defaultProps });
@@ -374,7 +374,7 @@ describe('lume-chart.vue', () => {
             }
         });
 
-        test('renders custom controls, legend, and tooltip slots and respects withLegend: false', async () => {
+        test('should render custom slots and hide disabled legends when configured', async () => {
             const { container } = renderChart(LumeChart, {
                 props: { ...defaultProps, title: 'Revenue' },
                 slots: {

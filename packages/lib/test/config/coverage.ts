@@ -5,7 +5,8 @@ const LIB_SRC_DIR = resolve(import.meta.dirname, '../../src');
 
 export const LUME_COVERAGE_EXCLUDE = [
     ...coverageConfigDefaults.exclude,
-    '**/*.spec.{js,ts}',
+    '**/*.test.{js,ts}',
+    '**/*.spec.{js,ts,tsx}',
     '**/*.stories.{js,ts}',
     '**/*.d.ts',
     '**/__tests__/**',

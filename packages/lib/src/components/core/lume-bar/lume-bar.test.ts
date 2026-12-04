@@ -18,8 +18,8 @@ const defaultProps = {
     classList,
 };
 
-describe('lume-bar.vue', () => {
-    test('mounts component and sets prop values', () => {
+describe('LumeBar', () => {
+    test('should render a bar with default coordinates when dimensions are provided', () => {
         const { container } = renderChart(LumeBar, { svg: true, props: defaultProps });
 
         const el = container.querySelector('[data-j-bar]');
@@ -33,7 +33,7 @@ describe('lume-bar.vue', () => {
         expect(el.classList.contains(fadeClass)).toBe(false);
     });
 
-    test('mounts component and sets custom x and y prop values', () => {
+    test('should position the bar when custom coordinates are provided', () => {
         const x = 48;
         const y = 52;
 
@@ -47,7 +47,7 @@ describe('lume-bar.vue', () => {
         expect(el.getAttribute('y')).toEqual(y.toString());
     });
 
-    test('mounts component and sets custom width and height prop values', () => {
+    test('should round dimensions when fractional width and height are provided', () => {
         const customWidth = 0.7;
         const customHeight = 0.7;
 
@@ -61,7 +61,7 @@ describe('lume-bar.vue', () => {
         expect(el.getAttribute('height')).toEqual('1');
     });
 
-    test('mounts component and sets custom isFaded and animate prop values', () => {
+    test('should fade the bar without transitions when isFaded is true and transition is false', () => {
         const { container } = renderChart(LumeBar, {
             svg: true,
             props: { ...defaultProps, isFaded: true, transition: false },
@@ -72,7 +72,7 @@ describe('lume-bar.vue', () => {
         expect(el.classList.contains(fadeClass)).toBe(true);
     });
 
-    test('mounts with negative class when isNegative prop is true', () => {
+    test('should apply the negative class when isNegative is true', () => {
         const { container } = renderChart(LumeBar, {
             svg: true,
             props: { ...defaultProps, isNegative: true },
@@ -82,7 +82,7 @@ describe('lume-bar.vue', () => {
         expect(el.classList.contains(negativeClass)).toBe(true);
     });
 
-    test('mounts with transition class when transition prop is valid', async () => {
+    test('should update the transition class when transition changes', async () => {
         const { container, updateProps } = renderChart(LumeBar, {
             svg: true,
             props: { ...defaultProps, transition: 'height' },
@@ -97,7 +97,7 @@ describe('lume-bar.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `click` if user clicks the bar rectangle', async () => {
+        it('should emit click when user clicks the bar', async () => {
             const { container, emitted } = renderChart(LumeBar, { svg: true, props: defaultProps });
 
             await fireEvent.click(container.querySelector('rect.lume-bar'));
@@ -106,7 +106,7 @@ describe('lume-bar.vue', () => {
             expect(emitted().click).toHaveLength(1);
         });
 
-        it('should dispatch `mouseover` if user mouses over the bar rectangle', async () => {
+        it('should emit mouseover when pointer moves over the bar', async () => {
             const { container, emitted } = renderChart(LumeBar, { svg: true, props: defaultProps });
 
             await fireEvent.mouseOver(container.querySelector('rect.lume-bar'));
@@ -115,7 +115,7 @@ describe('lume-bar.vue', () => {
             expect(emitted().mouseover).toHaveLength(1);
         });
 
-        it('should dispatch `mouseleave` if user moves mouse away from the bar rectangle', async () => {
+        it('should emit mouseleave when pointer leaves the bar', async () => {
             const { container, emitted } = renderChart(LumeBar, { svg: true, props: defaultProps });
 
             await fireEvent.mouseLeave(container.querySelector('rect.lume-bar'));

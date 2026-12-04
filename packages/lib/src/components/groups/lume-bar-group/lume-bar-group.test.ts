@@ -16,15 +16,15 @@ const defaultProps = {
     yScale,
 };
 
-describe('bar-group.vue', () => {
-    test('mounts component', () => {
+describe('LumeBarGroup', () => {
+    test('should render bars with default colors when data is provided', () => {
         const { container } = renderChart(LumeBarGroup, { svg: true, props: defaultProps });
 
         expect(container.querySelector('[data-j-bars-group]')).not.toBeNull();
         expect(container.querySelector('[data-j-lume-bar]').classList.contains('lume-fill--skyblue')).toBe(true);
     });
 
-    test('mounts component with horizontal orientation', () => {
+    test('should render horizontal bars when orientation is horizontal', () => {
         const { container } = renderChart(LumeBarGroup, {
             svg: true,
             props: {
@@ -40,7 +40,7 @@ describe('bar-group.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `bar-click` if user clicks a bar', async () => {
+        it('should emit bar-click with indices when user clicks bars', async () => {
             const { container, emitted } = renderChart(LumeBarGroup, {
                 svg: true,
                 props: defaultProps,
@@ -58,7 +58,7 @@ describe('bar-group.vue', () => {
         });
     });
 
-    test('logs an error when linear scale domain starts above 0', () => {
+    test('should log an error when the linear scale domain starts above zero', () => {
         const errorSpy = vi.spyOn(console, 'error').mockImplementation(vi.fn);
         try {
             const invalidYScale = scaleLinear().domain([10, 100]).range([100, 0]);
@@ -72,7 +72,7 @@ describe('bar-group.vue', () => {
         }
     });
 
-    test.each(['grouped', 'stacked'])('renders %s bar group with multiple datasets', type => {
+    test.each(['grouped', 'stacked'])('should render %s bars when multiple datasets are provided', type => {
         const multiData = [
             { values: [{ value: 10 }, { value: 20 }], label: 'A', color: '01' },
             { values: [{ value: 15 }, { value: 25 }], label: 'B', color: '02' },
