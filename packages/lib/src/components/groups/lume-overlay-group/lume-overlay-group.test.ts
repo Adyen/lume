@@ -7,8 +7,8 @@ import { data, xScale, yScale } from '@test/unit/mock-data';
 
 const defaultProps = { data, xScale, yScale };
 
-describe('lume-overlay-group.vue', () => {
-    test('mounts component and sets prop values', () => {
+describe('LumeOverlayGroup', () => {
+    test('should render the overlay group when data and scales are provided', () => {
         const { container } = renderChart(LumeOverlayGroup, {
             svg: true,
             props: defaultProps,
@@ -17,7 +17,7 @@ describe('lume-overlay-group.vue', () => {
         expect(container.querySelector('[data-j-lume-overlay-group]')).not.toBeNull();
     });
 
-    test('emits internal hover event with index', async () => {
+    test('should emit internal hover events with indices when pointer moves over bars', async () => {
         const { container, emitted } = renderChart(LumeOverlayGroup, {
             svg: true,
             props: defaultProps,
@@ -35,7 +35,7 @@ describe('lume-overlay-group.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `click` if user clicks a bar', async () => {
+        it('should emit click with indices when user clicks bars', async () => {
             const { container, emitted } = renderChart(LumeOverlayGroup, {
                 svg: true,
                 props: defaultProps,

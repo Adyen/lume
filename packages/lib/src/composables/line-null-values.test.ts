@@ -23,7 +23,7 @@ const getMixin = (localData, yScale?) => {
 };
 
 describe('line-null-values.ts', () => {
-    test('should return expected object', () => {
+    test('should preserve values and use solid lines when no values are null', () => {
         const mixin = getMixin(data);
 
         expect(mixin).toHaveProperty('computedLineData');
@@ -35,7 +35,7 @@ describe('line-null-values.ts', () => {
         expect(mixin.computedLineData.value[0].values).toEqual(data[0].values);
     });
 
-    test('should return expected object when some values are null', () => {
+    test('should interpolate and label missing values when some values are null', () => {
         const mutatedIndex = 1;
         const dataWithNullValues = JSON.parse(JSON.stringify(data));
         const lastIndex = dataWithNullValues[0].values.length - 1;
@@ -56,7 +56,7 @@ describe('line-null-values.ts', () => {
         expect(mixin.computedLineData.value[0].values[mutatedIndex].value).toEqual(expectedInterpolatedValue);
     });
 
-    test('should handle leading, consecutive, and descending null intervals', () => {
+    test('should interpolate descending gaps when leading and consecutive null values exist', () => {
         const localData = [
             {
                 values: [{ value: null }, { value: 500 }, { value: null }, { value: null }, { value: 200 }],

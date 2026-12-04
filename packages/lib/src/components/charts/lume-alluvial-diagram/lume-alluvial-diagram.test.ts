@@ -12,7 +12,7 @@ import DATASETS from '@/docs/storybook-data/alluvial-data';
 
 const [baseData] = generateData();
 
-describe('lume-alluvial-diagram.vue', () => {
+describe('LumeAlluvialDiagram', () => {
     let originalError = null;
     const stageWithData = values => {
         const data = [
@@ -40,7 +40,7 @@ describe('lume-alluvial-diagram.vue', () => {
         console.error = originalError;
     });
 
-    test('mounts component and renders alluvial diagram', () => {
+    test('should render an alluvial diagram when mounted with basic data', () => {
         const { container } = renderChart(LumeAlluvialDiagram, {
             props: { data: DATASETS.Basic.data },
         });
@@ -48,14 +48,14 @@ describe('lume-alluvial-diagram.vue', () => {
         expect(container.querySelector('[data-j-alluvial-diagram]')).not.toBeNull();
     });
 
-    test('mounts component using random data', () => {
+    test('should render an alluvial diagram when mounted with random data', () => {
         const data = generateData();
         const { container } = renderChart(LumeAlluvialDiagram, { props: { data } });
 
         expect(container.querySelector('[data-j-alluvial-diagram]')).not.toBeNull();
     });
 
-    test('mounts with gradient definitions', () => {
+    test('should render gradient definitions when gradients are enabled', () => {
         const { container } = renderChart(LumeAlluvialDiagram, {
             props: {
                 data: DATASETS.Basic.data,
@@ -66,7 +66,7 @@ describe('lume-alluvial-diagram.vue', () => {
         expect(container.querySelector('defs')).not.toBeNull();
     });
 
-    test('mounts with color derivation from incoming links', async () => {
+    test('should render sub-nodes when node padding changes with incoming link colors', async () => {
         const { container, updateProps } = renderChart(LumeAlluvialDiagram, {
             props: {
                 data: DATASETS.MultipleLevelsWithColorDerivationFromIncomingLinks.data,
@@ -86,7 +86,7 @@ describe('lume-alluvial-diagram.vue', () => {
     });
 
     // should be tested in the scope of alluvial-graph
-    test.skip('should throw error in case of a dataset with circular links', async () => {
+    test.skip('should report an error when the dataset contains circular links', async () => {
         const values = [
             {
                 label: 'A',
@@ -113,7 +113,7 @@ describe('lume-alluvial-diagram.vue', () => {
     });
 
     // should be tested in the scope of alluvial-graph
-    test.skip('should be able to handle an empty dataset', async () => {
+    test.skip('should report an error when the dataset is empty', async () => {
         const values = [];
 
         const data = [
@@ -131,12 +131,12 @@ describe('lume-alluvial-diagram.vue', () => {
         expect(console.error).toHaveBeenCalled();
     });
 
-    test('should be able to handle an dataset with a single node', () => {
+    test('should render an alluvial diagram when the dataset contains a single node', () => {
         const values = [{ label: 'A', color: '01', value: 'A', targets: [] }];
         stageWithData(values);
     });
 
-    test('should be able to handle an dataset with only nodes but no edges', () => {
+    test('should render an alluvial diagram when the dataset contains nodes without edges', () => {
         const values = [
             { label: 'A', color: '01', value: 'A', targets: [] },
             { label: 'B', color: '02', value: 'B', targets: [] },
@@ -145,7 +145,7 @@ describe('lume-alluvial-diagram.vue', () => {
     });
 
     // should be tested in the scope of alluvial-graph
-    test.skip('should be able to handle an dataset with links to non-existing nodes', async () => {
+    test.skip('should report an error when links target missing nodes', async () => {
         const values = [
             { label: 'A', color: '01', value: 'A', targets: [] },
             {
@@ -170,7 +170,7 @@ describe('lume-alluvial-diagram.vue', () => {
         expect(console.error).toHaveBeenCalled();
     });
 
-    test('should toggle the sub-nodes of an expandable node on click', async () => {
+    test('should toggle sub-nodes when an expandable node is clicked', async () => {
         const nodeCount = alluvialData[0].values.length;
         const subNodeCount = 3; // Sub-nodes of `flowB`
         const { container, updateProps } = renderChart(LumeAlluvialDiagram, {
@@ -191,7 +191,7 @@ describe('lume-alluvial-diagram.vue', () => {
         expect(getNodeBlocks()).toHaveLength(nodeCount - subNodeCount);
     });
 
-    test('should calculate node offset based on provided value', async () => {
+    test('should position a node at its offset when an offset is provided', async () => {
         const data = [
             {
                 values: [
@@ -235,7 +235,7 @@ describe('lume-alluvial-diagram.vue', () => {
         expect(container.querySelector('.lume-alluvial-group__node-block').getAttribute('y')).toBe('39');
     });
 
-    test('forwards custom slots to lume-chart', () => {
+    test('should forward custom slots when provided', () => {
         const data = [
             {
                 ...baseData,

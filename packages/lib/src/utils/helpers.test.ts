@@ -21,7 +21,7 @@ import { ColorPalette, type InternalData } from '@/types/dataset';
 import { Colors, DivergentColors, LegacyColors } from '@/types/utils';
 
 describe('helpers.ts', () => {
-    test('mergeDeep should merge target object into source object', () => {
+    test('should merge objects deeply when source and target objects are provided', () => {
         const source = { name: 'source' };
         const target = {
             level: 'root',
@@ -50,11 +50,11 @@ describe('helpers.ts', () => {
     });
 
     describe('flatValues', () => {
-        test('should return empty array if dataset is null', () => {
+        test('should return empty array when dataset is null', () => {
             expect(flatValues(null)).toEqual([]);
         });
 
-        test('should return flattened array of values', () => {
+        test('should flatten values when multiple datasets are provided', () => {
             const dataset = [{ values: [{ value: 1 }, { value: 2 }] }, { values: [{ value: 3 }, { value: 4 }] }];
             const flattened = flatValues(dataset as InternalData);
 
@@ -63,19 +63,19 @@ describe('helpers.ts', () => {
     });
 
     describe('getEmptyArrayFromData', () => {
-        test('should throw an error if null is specified', () => {
+        test('should throw an error when data is null', () => {
             const t = () => getEmptyArrayFromData(null);
 
             expect(t).toThrow('No empty array can be created from specified data value');
         });
 
-        test('should return empty array if empty array is given', () => {
+        test('should return empty array when data is empty', () => {
             const emptyArrayFromData = getEmptyArrayFromData([]);
 
             expect(emptyArrayFromData).toEqual([]);
         });
 
-        test('should return an empty array with the same length as specified array', () => {
+        test('should match the first dataset length when creating an empty array from data', () => {
             const arr = [
                 { values: [{ value: 1 }, { value: 2 }, { value: 3 }] },
                 { values: [{ value: 4 }, { value: 5 }] },
@@ -86,7 +86,7 @@ describe('helpers.ts', () => {
             expect(emptyArray.every(record => !record)).toBe(true);
         });
 
-        test('should return an empty array with the same length as specified array when argument is ref', () => {
+        test('should match the first dataset length when data is wrapped in a ref', () => {
             const arr = [
                 { values: [{ value: 1 }, { value: 2 }, { value: 3 }] },
                 { values: [{ value: 4 }, { value: 5 }] },
@@ -100,19 +100,19 @@ describe('helpers.ts', () => {
     });
 
     describe('getHighestValue', () => {
-        test('should throw an error when a falsy error is specified', () => {
+        test('should throw an error when data is null', () => {
             const t = () => getHighestValue(null, 0);
 
             expect(t).toThrow('Data is not a valid array');
         });
 
-        test('should throw an error when an empty array is specified', () => {
+        test('should throw an error when data is empty', () => {
             const t = () => getHighestValue([], 0);
 
             expect(t).toThrow('Cannot get highest value from empty array');
         });
 
-        test('should throw a console warning when index is higher than the length of all the datasets', () => {
+        test('should warn when the index exceeds all dataset lengths', () => {
             const warn = vi.spyOn(console, 'warn');
             const dataset = [{ values: [{ value: 1 }, { value: 2 }] }, { values: [{ value: 3 }, { value: 4 }] }];
             getHighestValue(dataset as InternalData, 2);
@@ -120,7 +120,7 @@ describe('helpers.ts', () => {
             warn.mockReset();
         });
 
-        test('should return 20 as highest found value', () => {
+        test('should return the highest value when an index exists in multiple datasets', () => {
             const dataset = [{ values: [{ value: 10 }, { value: 20 }] }, { values: [{ value: 15 }, { value: 5 }] }];
             const highestValue = getHighestValue(dataset as InternalData, 1);
 
@@ -132,13 +132,13 @@ describe('helpers.ts', () => {
         const maxVal = 1000;
         const width = 640;
         const labels = 'ABCDEFG'.split('');
-        test('should return the correct step of a scale in case of a linear scale', () => {
+        test('should return the range to domain ratio when the scale is linear', () => {
             const scale = scaleLinear().range([0, maxVal]).domain([0, width]);
 
             expect(getScaleStep(scale)).toEqual(maxVal / width);
         });
 
-        test('should return the correct step of a scale in case of a band scale', () => {
+        test('should return the range divided by label count when the scale is a band scale', () => {
             const scale = scaleBand().range([0, maxVal]).domain(labels);
 
             expect(getScaleStep(scale)).toEqual(maxVal / labels.length);
@@ -146,38 +146,38 @@ describe('helpers.ts', () => {
     });
 
     describe('isBandScale', () => {
-        test('should return false if value is not a bandScale', () => {
+        test('should return false when the value is not a band scale', () => {
             expect(isBandScale(null)).toBe(false);
         });
 
-        test('should return true if value is a bandScale', () => {
+        test('should return true when the value is a band scale', () => {
             const scale = scaleBand();
             expect(isBandScale(scale)).toBe(true);
         });
     });
 
     describe('isDatasetValueObject', () => {
-        test('should return false if value is null', () => {
+        test('should return false when the value is null', () => {
             expect(isDatasetValueObject(null)).toBe(false);
         });
 
-        test('should return false if value is only an object', () => {
+        test('should return false when the object has no value property', () => {
             expect(isDatasetValueObject({})).toBe(false);
         });
 
-        test("should return true if value is object with 'value' as a member", () => {
+        test('should return true when the object has a value property', () => {
             expect(isDatasetValueObject({ value: 1 })).toBe(true);
         });
     });
 
     describe('singleDatasetValidator', () => {
-        test('should return true if length of array is one', () => {
+        test('should return true when the dataset array contains one item', () => {
             const dataset = [{ values: [] }];
 
             expect(singleDatasetValidator(dataset)).toBe(true);
         });
 
-        test('singleDatasetValidator should return false if length of array is one', () => {
+        test('should return false when the dataset array contains multiple items', () => {
             const dataset = [{ values: [] }, { values: [] }];
 
             expect(singleDatasetValidator(dataset)).toBe(false);
@@ -185,21 +185,21 @@ describe('helpers.ts', () => {
     });
 
     describe('isObject', () => {
-        test('should return false if evaluated value is falsy', () => {
+        test('should return false when the value is null', () => {
             expect(isObject(null)).toBe(false);
         });
 
-        test('should return false if evaluated value is not an object', () => {
+        test('should return false when the value is a number', () => {
             expect(isObject(1)).toBe(false);
         });
 
-        test('should return false if evaluated value is an array', () => {
+        test('should return false when the value is an array', () => {
             const arr = [];
 
             expect(isObject(arr)).toBe(false);
         });
 
-        test('should return true if evaluated value is object', () => {
+        test('should return true when the value is a plain object', () => {
             const obj = {};
 
             expect(isObject(obj)).toBe(true);
@@ -207,7 +207,7 @@ describe('helpers.ts', () => {
     });
 
     describe('excludeGroups', () => {
-        test('strips groups key while keeping other slots', () => {
+        test('should preserve other slots when excluding the groups slot', () => {
             expect(excludeGroups({ groups: () => null, legend: () => null })).toEqual({
                 legend: expect.any(Function),
             });
@@ -215,7 +215,7 @@ describe('helpers.ts', () => {
     });
 
     describe('colors.ts', () => {
-        test('computes categorical, sequential, divergent, and legacy colors', () => {
+        test('should compute palette colors when supported or invalid colors are provided', () => {
             expect(computeColor(Colors.Violet, null, ColorPalette.Categorical, 0)).toBe(Colors.Violet);
             expect(computeColor(null, Colors.Royalblue, ColorPalette.Categorical, 0)).toBe(Colors.Royalblue);
             const firstLegacy = Object.values(LegacyColors)[0];
@@ -226,7 +226,7 @@ describe('helpers.ts', () => {
             expect(computeColor(null, 'invalid' as Colors, ColorPalette.Categorical, 0)).toBe(Colors.Skyblue);
         });
 
-        test('warns and loops color index when index exceeds 4', () => {
+        test('should warn and wrap the color index when it exceeds four', () => {
             const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
             try {
                 expect(computeColor(null, Colors.Skyblue, ColorPalette.Categorical, 5)).toBe(Colors.Skyblue);
@@ -236,14 +236,14 @@ describe('helpers.ts', () => {
             }
         });
 
-        test('getDataTypeClass returns expected class name', () => {
+        test('should return the data type class when the palette is default or sequential', () => {
             expect(getDataTypeClass()).toBe('lume-data-type--categorical');
             expect(getDataTypeClass(ColorPalette.Sequential)).toBe('lume-data-type--sequential');
         });
     });
 
     describe('errors.ts and warnings.ts', () => {
-        test('logs errors in dev mode and suppresses devOnly logs in production', () => {
+        test('should respect devOnly logging when switching from development to production', () => {
             const errorSpy = vi.spyOn(console, 'error').mockImplementation(vi.fn);
             const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
             const prevEnv = process.env.NODE_ENV;

@@ -17,8 +17,8 @@ const scale: Scale = scaleBand<number>()
     .domain(labels.map((_, i) => i))
     .range([0, width]);
 
-describe('lume-axis.vue', () => {
-    test('mounts component and sets prop values', () => {
+describe('LumeAxis', () => {
+    test('should render all ticks when a band scale is provided', () => {
         const { container, emitted } = renderChart(LumeAxis, {
             svg: true,
             props: {
@@ -33,7 +33,7 @@ describe('lume-axis.vue', () => {
         expect(emitted().mouseover).toBeFalsy();
     });
 
-    test('mounts component and sets custom value for skip option to false', () => {
+    test('should show all ticks when skip is false', () => {
         const { container } = renderChart(LumeAxis, {
             svg: true,
             props: {
@@ -49,7 +49,7 @@ describe('lume-axis.vue', () => {
         ).toHaveLength(0);
     });
 
-    test('mounts component and sets custom value for skip option to 2', async () => {
+    test('should hide alternate ticks when skip is 2', async () => {
         const skip = 2;
         const { container } = renderChart(LumeAxis, {
             svg: true,
@@ -91,7 +91,7 @@ describe('lume-axis.vue', () => {
             Reflect.deleteProperty(Element.prototype, 'getComputedTextLength');
         });
 
-        test('right-aligns y axis labels by default', async () => {
+        test('should right-align y axis labels when tickAlign is omitted', async () => {
             const { container } = renderChart(LumeAxis, {
                 svg: true,
                 props: { scale: yLinearScale, type: 'y' },
@@ -108,7 +108,7 @@ describe('lume-axis.vue', () => {
         test.each([
             ['linear', yLinearScale, '1000'],
             ['band', yBandScale, 'Bbbb'],
-        ])('left-aligns %s y axis labels on the widest label with tickAlign: start', async (_, yScale, widestLabel) => {
+        ])('should left-align %s labels when tickAlign is start', async (_, yScale, widestLabel) => {
             const tickPadding = 8;
             const { container } = renderChart(LumeAxis, {
                 svg: true,
@@ -137,7 +137,7 @@ describe('lume-axis.vue', () => {
             });
         });
 
-        test('ignores tickAlign on x axes', async () => {
+        test('should center x axis labels when tickAlign is start', async () => {
             const { container } = renderChart(LumeAxis, {
                 svg: true,
                 props: { scale, type: 'x', options: { tickAlign: 'start' } },
@@ -152,7 +152,7 @@ describe('lume-axis.vue', () => {
     });
 
     describe('Events API', () => {
-        it('should dispatch `click` if user clicks an axis tick', async () => {
+        it('should emit click when user clicks an axis tick', async () => {
             const { container, emitted } = renderChart(LumeAxis, { svg: true, props: { scale } });
 
             const ticks = container.querySelectorAll('[data-j-axis__tick=""]');
@@ -164,7 +164,7 @@ describe('lume-axis.vue', () => {
             expect(emitted().click).toHaveLength(2);
         });
 
-        it('should dispatch `mouseenter` if user mouses over an axis tick', async () => {
+        it('should emit mouseenter when pointer enters an axis tick', async () => {
             const { container, emitted } = renderChart(LumeAxis, { svg: true, props: { scale } });
 
             const ticks = container.querySelectorAll('[data-j-axis__tick=""]');
@@ -176,7 +176,7 @@ describe('lume-axis.vue', () => {
             expect(emitted().mouseenter).toHaveLength(2);
         });
 
-        it('should dispatch `mouseleave` if user moves mouse away from an axis', async () => {
+        it('should emit mouseleave when pointer leaves an axis', async () => {
             const { container, emitted } = renderChart(LumeAxis, { svg: true, props: { scale } });
 
             await fireEvent.mouseLeave(container.querySelector('[data-j-axis]'));
@@ -187,7 +187,7 @@ describe('lume-axis.vue', () => {
     });
 
     describe('edge cases and layout', () => {
-        test('renders safely when scale is null', () => {
+        test('should render no ticks when scale is null', () => {
             const { container } = renderChart(LumeAxis, {
                 svg: true,
                 props: { scale: null },
@@ -196,7 +196,7 @@ describe('lume-axis.vue', () => {
             expect(container.querySelectorAll('[data-j-axis__tick=""]')).toHaveLength(0);
         });
 
-        test('hides tick text when showTicks is false', () => {
+        test('should hide tick text when showTicks is false', () => {
             const { container } = renderChart(LumeAxis, {
                 svg: true,
                 props: { scale, options: { showTicks: false } },
@@ -207,7 +207,7 @@ describe('lume-axis.vue', () => {
             expect(tickLabels.every(l => l.textContent.trim() === '')).toBe(true);
         });
 
-        test('aligns baseline when isEmpty is true for x and y axes', () => {
+        test('should align axis baselines when isEmpty is true', () => {
             const linearScale = scaleLinear().domain([0, 100]).range([0, 200]);
             const { container: xContainer } = renderChart(LumeAxis, {
                 svg: true,
@@ -223,7 +223,7 @@ describe('lume-axis.vue', () => {
             expect(yContainer.querySelector('[data-j-axis]').getAttribute('transform')).toBe('translate(0, 50)');
         });
 
-        test('computes rightOverflow for x axis when last label extends past container width', async () => {
+        test('should emit axis size when the last x axis label overflows', async () => {
             const originalGetBBox = SVGElement.prototype.getBBox;
             SVGElement.prototype.getBBox = () => ({ width: 120, height: 14, x: 0, y: 0 }) as DOMRect;
             try {

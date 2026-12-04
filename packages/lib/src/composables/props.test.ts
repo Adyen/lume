@@ -18,7 +18,7 @@ const getMixin = (dataValidator?: DataValidator) => {
 };
 
 describe('props.ts', () => {
-    test('should return expected object', () => {
+    test('should return chart prop definitions when no data validator is provided', () => {
         const mixin = getMixin();
 
         expect(mixin).toHaveProperty('data');
@@ -70,7 +70,7 @@ describe('props.ts', () => {
         expect(mixin.yScale.type).toEqual(Function);
     });
 
-    test('should return expected object with custom dataValidator', () => {
+    test('should validate data when a custom data validator is provided', () => {
         const sampleString = 'sample-string';
         const dataValidator: DataValidator = value => !!value && value.values[0] === sampleString;
         const mixin = getMixin(dataValidator);
