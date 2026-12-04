@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { scaleBand, scaleLinear } from 'd3';
 
 import {
+    excludeGroups,
     flatValues,
     getEmptyArrayFromData,
     getHighestValue,
@@ -12,8 +13,12 @@ import {
     mergeDeep,
     singleDatasetValidator,
 } from './helpers';
+import { computeColor, getDataTypeClass } from './colors';
+import { error, Errors } from './errors';
+import { warn as logWarning, Warnings } from './warnings';
 
-import { type InternalData } from '@/types/dataset';
+import { ColorPalette, type InternalData } from '@/types/dataset';
+import { Colors, DivergentColors, LegacyColors } from '@/types/utils';
 
 describe('helpers.ts', () => {
     test('mergeDeep should merge target object into source object', () => {
@@ -198,6 +203,67 @@ describe('helpers.ts', () => {
             const obj = {};
 
             expect(isObject(obj)).toBe(true);
+        });
+    });
+
+    describe('excludeGroups', () => {
+        test('strips groups key while keeping other slots', () => {
+            expect(excludeGroups({ groups: () => null, legend: () => null })).toEqual({
+                legend: expect.any(Function),
+            });
+        });
+    });
+
+    describe('colors.ts', () => {
+        test('computes categorical, sequential, divergent, and legacy colors', () => {
+            expect(computeColor(Colors.Violet, null, ColorPalette.Categorical, 0)).toBe(Colors.Violet);
+            expect(computeColor(null, Colors.Royalblue, ColorPalette.Categorical, 0)).toBe(Colors.Royalblue);
+            const firstLegacy = Object.values(LegacyColors)[0];
+            expect(computeColor(null, firstLegacy, ColorPalette.Categorical, 0)).toBe(firstLegacy);
+            expect(computeColor(null, Colors.Skyblue, ColorPalette.Sequential, 2)).toBe('skyblue-70');
+            expect(computeColor(null, DivergentColors.SkyTeal, ColorPalette.Divergent, 1)).toBe('skyblue-darkteal-20');
+            expect(computeColor(null, null, ColorPalette.Divergent, 0)).toBe('skyblue-darkteal-10');
+            expect(computeColor(null, 'invalid' as Colors, ColorPalette.Categorical, 0)).toBe(Colors.Skyblue);
+        });
+
+        test('warns and loops color index when index exceeds 4', () => {
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
+            try {
+                expect(computeColor(null, Colors.Skyblue, ColorPalette.Categorical, 5)).toBe(Colors.Skyblue);
+                expect(warnSpy).toHaveBeenCalled();
+            } finally {
+                warnSpy.mockRestore();
+            }
+        });
+
+        test('getDataTypeClass returns expected class name', () => {
+            expect(getDataTypeClass()).toBe('lume-data-type--categorical');
+            expect(getDataTypeClass(ColorPalette.Sequential)).toBe('lume-data-type--sequential');
+        });
+    });
+
+    describe('errors.ts and warnings.ts', () => {
+        test('logs errors in dev mode and suppresses devOnly logs in production', () => {
+            const errorSpy = vi.spyOn(console, 'error').mockImplementation(vi.fn);
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(vi.fn);
+            const prevEnv = process.env.NODE_ENV;
+            try {
+                error(Errors.BarScaleNull);
+                expect(errorSpy).toHaveBeenCalledTimes(1);
+
+                process.env.NODE_ENV = 'production';
+                error(Errors.BarScaleNull);
+                logWarning(Warnings.EmptyData);
+                expect(errorSpy).toHaveBeenCalledTimes(1);
+                expect(warnSpy).not.toHaveBeenCalled();
+
+                error(Errors.GraphProblem, new Error('boom'), false);
+                expect(errorSpy).toHaveBeenCalledTimes(2);
+            } finally {
+                process.env.NODE_ENV = prevEnv;
+                errorSpy.mockRestore();
+                warnSpy.mockRestore();
+            }
         });
     });
 });

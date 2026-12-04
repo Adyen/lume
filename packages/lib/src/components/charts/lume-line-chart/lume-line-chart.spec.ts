@@ -48,4 +48,13 @@ describe('lume-line-chart.vue', () => {
         await updateProps({ data: generateData(4, 5) });
         expect(container.querySelectorAll('[data-j-line]')).toHaveLength(4 * 5);
     });
+
+    test('forwards custom slots to lume-chart', () => {
+        const { container } = renderChart(LumeLineChart, {
+            props: { data, labels, xScale, yScale },
+            slots: { legend: '<div data-test-legend>Line legend</div>' },
+        });
+
+        expect(container.querySelector('[data-test-legend]')).not.toBeNull();
+    });
 });

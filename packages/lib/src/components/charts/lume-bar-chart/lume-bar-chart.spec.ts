@@ -63,6 +63,17 @@ describe('lume-bar-chart.vue', () => {
         });
     });
 
+    test('forwards custom slots to rendered bar chart', async () => {
+        const { container } = renderChart(BarChart, {
+            props: { data: multiSetData, type: 'stacked', labels, xScale, yScale },
+            slots: { legend: '<div data-test-legend>Bar legend</div>' },
+        });
+
+        await waitFor(() => {
+            expect(container.querySelector('[data-test-legend]')).not.toBeNull();
+        });
+    });
+
     test.skip('should throw an error when type is not applied for multiset', () => {
         const spy = vi.spyOn(console, 'error').mockImplementation(vi.fn);
         try {
