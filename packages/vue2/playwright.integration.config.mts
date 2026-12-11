@@ -33,7 +33,7 @@ export default defineConfig<LumeTestOptions>({
     retries: process.env.CI ? MAX_NUMBER_RETRY_ATTEMPTS : 0,
     workers: process.env.CI ? 3 : undefined,
     reporter: process.env.CI ? [['line'], ['blob']] : [['line'], ['html', { open: 'never' }]],
-    testMatch: /.*\.visual\.spec\.tsx$/,
+    testMatch: /\.visual\.spec\.tsx$/,
     use: {
         trace: 'on-first-retry',
         video: process.env.CI ? 'off' : 'on-first-retry',

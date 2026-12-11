@@ -16,12 +16,14 @@ export class LumeTestUtility {
     ) {}
 
     async expectToMatchPageSnapshot(
-        options: PageScreenshotOptions = { fullPage: true, animations: 'disabled' },
+        options?: PageScreenshotOptions,
         waitForState?: Parameters<Page['waitForLoadState']>[0]
     ) {
         if (this.testType === 'a11y') {
             return;
         }
+
+        const screenshotOptions: PageScreenshotOptions = options ?? { fullPage: true, animations: 'disabled' };
 
         await test.step('Visual snapshot', async () => {
             await this.page.waitForFunction(() => document.fonts.ready);
@@ -30,7 +32,7 @@ export class LumeTestUtility {
                 await this.page.waitForLoadState(waitForState);
             }
 
-            test.expect.soft(await this.page.screenshot(options)).toMatchSnapshot();
+            test.expect.soft(await this.page.screenshot(screenshotOptions)).toMatchSnapshot();
         });
     }
 
