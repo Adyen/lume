@@ -78,6 +78,45 @@ jobs:
     permissions:
       contents: read
 
+  visual-a11y-tests:
+    name: Visual & a11y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.52.0-noble
+    steps:
+      - name: Checkout the repo
+        uses: actions/checkout@v3
+
+      # Node 24.16+ hangs zip extraction in Playwright <1.60 (nodejs/node#63495, microsoft/playwright#41000)
+      - name: Use Node 24.11
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.11"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - name: Install dependencies
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter='./packages/vue3' exec playwright install chromium
+
+      - name: Run Vue 2 visual & a11y tests
+        env:
+          NODE_OPTIONS: "--no-experimental-strip-types"
+        run: pnpm run e2e:ci:vue2
+
+      - name: Run Vue 3 visual & a11y tests
+        env:
+          NODE_OPTIONS: "--no-experimental-strip-types"
+        run: pnpm run e2e:ci:vue3
+    permissions:
+      contents: read
+
   trufflehog:
     name: TruffleHog
     runs-on: ubuntu-latest

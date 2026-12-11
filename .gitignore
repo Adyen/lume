@@ -12,5 +12,10 @@ storybook-static/
 test/coverage
 packages/vue2/test/
 packages/vue3/test/
+**/playwright/.cache/
+**/playwright-report/
+**/test-results/
+**/blob-report/
+.pnpm-docker/
 
 package-lock.json

@@ -163,6 +163,15 @@ importers:
         specifier: 0.12.3
         version: 0.12.3
     devDependencies:
+      '@axe-core/playwright':
+        specifier: 4.11.1
+        version: 4.11.1(playwright-core@1.48.2)
+      '@playwright/experimental-ct-vue2':
+        specifier: 1.42.1
+        version: 1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@3.5.42(typescript@5.9.2))
+      '@playwright/test':
+        specifier: 1.42.1
+        version: 1.42.1
       '@storybook/addon-actions':
         specifier: 7.6.21
         version: 7.6.21
@@ -227,6 +236,15 @@ importers:
       '@adyen/lume-core':
         specifier: workspace:@adyen/lume-core@*
         version: link:../lib
+      '@axe-core/playwright':
+        specifier: 4.11.1
+        version: 4.11.1(playwright-core@1.48.2)
+      '@playwright/experimental-ct-vue2':
+        specifier: 1.42.1
+        version: 1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@2.7.15)
+      '@playwright/test':
+        specifier: 1.42.1
+        version: 1.42.1
       '@storybook/addon-a11y':
         specifier: 7.6.21
         version: 7.6.21
@@ -324,6 +342,15 @@ importers:
       '@adyen/lume-core':
         specifier: workspace:@adyen/lume-core@*
         version: link:../lib
+      '@axe-core/playwright':
+        specifier: 4.11.1
+        version: 4.11.1(playwright-core@1.48.2)
+      '@playwright/experimental-ct-vue':
+        specifier: 1.42.1
+        version: 1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@3.5.42(typescript@5.9.2))
+      '@playwright/test':
+        specifier: 1.42.1
+        version: 1.42.1
       '@storybook/addon-a11y':
         specifier: 10.6.2
         version: 10.6.2(storybook@10.6.2(@types/react@19.1.11)(prettier@3.9.0)(react@18.3.1))
@@ -403,6 +430,11 @@ packages:
   '@aw-web-design/x-default-browser@1.4.126':
     resolution: {integrity: sha512-Xk1sIhyNC/esHGGVjL/niHLowM0csl/kFO5uawBy4IrWwy0o1G8LGt3jP6nmWGz+USxeeqbihAmp/oVZju6wug==}
     hasBin: true
+
+  '@axe-core/playwright@4.11.1':
+    resolution: {integrity: sha512-mKEfoUIB1MkVTht0BGZFXtSAEKXMJoDkyV5YZ9jbBmZCcWDz71tegNsdTkIN8zc/yMi5Gm2kx7Z5YQ9PfWNAWw==}
+    peerDependencies:
+      playwright-core: '>= 1.0.0'
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -1915,6 +1947,28 @@ packages:
     resolution: {integrity: sha512-oeQJs1aa8Ghke8JIK9yuq/+KjMiaYeDZ38jx7MhkXncXlUKjqQ3wEm2X3qCKyjo+ZZofZj+WsEEiqkTtRuE2xQ==}
     engines: {node: ^20.9.0 || >=22.0.0, npm: '>=10.8.2'}
 
+  '@playwright/experimental-ct-core@1.42.1':
+    resolution: {integrity: sha512-wBS6pzgJwRuK0MwgiooamLW0prQLgT0RAhxooeMyqU97VbDI5aYuuynlxobJDDymU4HcOKARg2rG8h6jX7ShrA==}
+    engines: {node: '>=16'}
+    hasBin: true
+
+  '@playwright/experimental-ct-vue2@1.42.1':
+    resolution: {integrity: sha512-mqI4X9mTJj2ak210V1TMqYzVCxbTUGRmjq+45IULW2QxvzE/l3yHrqIojZPgqen0aGBrrPUlisIjcG2zVw2DAQ==}
+    engines: {node: '>=16'}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+    hasBin: true
+
+  '@playwright/experimental-ct-vue@1.42.1':
+    resolution: {integrity: sha512-zWC9mlTUj3Mi+UMpuEKyMVWqHt8wV5kXTvobMWPvj5txpHN1hJcdnGyb9RO9YP5UDWvN08XHxDX7Icwt3AHtCQ==}
+    engines: {node: '>=16'}
+    hasBin: true
+
+  '@playwright/test@1.42.1':
+    resolution: {integrity: sha512-Gq9rmS54mjBL/7/MvBaNOBwbfnh7beHvS6oS4srqXFcQHpQCV1+c8JXWE8VLPyRDhgS3H8x8A7hztqI9VnwrAQ==}
+    engines: {node: '>=16'}
+    deprecated: Please update to the latest version of Playwright to test up-to-date browsers.
+    hasBin: true
+
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
 
@@ -3098,6 +3152,13 @@ packages:
       vite: ^3.0.0 || ^4.0.0 || ^5.0.0
       vue: ^2.7.0-0
 
+  '@vitejs/plugin-vue@4.6.2':
+    resolution: {integrity: sha512-kqf7SGFoG+80aZG6Pf+gsZIVvGSCKE98JbiWqcCV9cThtg91Jav0yvYFC9Zb+jKetNGF6ZKeoaxgZfND21fWKw==}
+    engines: {node: ^14.18.0 || >=16.0.0}
+    peerDependencies:
+      vite: ^4.0.0 || ^5.0.0
+      vue: ^3.2.25
+
   '@vitejs/plugin-vue@5.1.4':
     resolution: {integrity: sha512-N2XSI2n3sQqp5w7Y/AN/L2XDjBIRGqXko+eDp42sydYSBeJuSm5a1sLf8zakmo8u7tA8NmBgoDLA1HeOESjp9A==}
     engines: {node: ^18.0.0 || >=20.0.0}
@@ -3506,6 +3567,10 @@ packages:
 
   axe-core@4.10.3:
     resolution: {integrity: sha512-Xm7bpRXnDSX2YE2YFfBk2FnF0ep6tmG7xPh8iHee8MIcrgq762Nkce856dYtJYLkuIoYZvGfTs/PbZhideTcEg==}
+    engines: {node: '>=4'}
+
+  axe-core@4.11.4:
+    resolution: {integrity: sha512-KunSNx+TVpkAw/6ULfhnx+HWRecjqZGTOyquAoWHYLRSdK1tB5Ihce1ZW+UY3fj33bYAFWPu7W/GRSmmrCGuxA==}
     engines: {node: '>=4'}
 
   babel-core@7.0.0-bridge.0:
@@ -4657,6 +4722,11 @@ packages:
   fs-extra@11.3.1:
     resolution: {integrity: sha512-eXvGGwZ5CL17ZSwHWd3bbgk7UUpF6IFHtP57NYYakPvHOs8GDgDe5KJI36jIJzDkJ6eJjuzRA8eBQb6SkKue0g==}
     engines: {node: '>=14.14'}
+
+  fsevents@2.3.2:
+    resolution: {integrity: sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==}
+    engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
+    os: [darwin]
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -6134,6 +6204,21 @@ packages:
   pkg-types@2.3.0:
     resolution: {integrity: sha512-SIqCzDRg0s9npO5XQ3tNZioRY1uK06lA41ynBC1YmFTmnY6FjUjVt6s4LoADmwoig1qqD0oK8h1p/8mlMx8Oig==}
 
+  playwright-core@1.42.1:
+    resolution: {integrity: sha512-mxz6zclokgrke9p1vtdy/COWBH+eOZgYUVVU34C73M+4j4HLlQJHtfcqiqqxpP0o8HhMkflvfbquLX5dg6wlfA==}
+    engines: {node: '>=16'}
+    hasBin: true
+
+  playwright-core@1.48.2:
+    resolution: {integrity: sha512-sjjw+qrLFlriJo64du+EK0kJgZzoQPsabGF4lBvsid+3CNIZIYLgnMj9V6JY5VhM2Peh20DJWIVpVljLLnlawA==}
+    engines: {node: '>=18'}
+    hasBin: true
+
+  playwright@1.42.1:
+    resolution: {integrity: sha512-PgwB03s2DZBcNRoW+1w9E+VkLBxweib6KTXM0M3tkiT4jVxKSi6PmVJ591J+0u10LUrgxB7dLRbiJqO5s2QPMg==}
+    engines: {node: '>=16'}
+    hasBin: true
+
   pluralize@8.0.0:
     resolution: {integrity: sha512-Nc3IT5yHzflTfbjgqWcCPpo7DaKy4FnpB0l/zCAW0Tc7jxAiuqSxHasntB3D7887LSrA93kDJ9IXovxJYxyLCA==}
     engines: {node: '>=4'}
@@ -7272,6 +7357,37 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
+  vite@5.4.21:
+    resolution: {integrity: sha512-o5a9xKjbtuhY6Bi5S3+HvbRERmouabWbyUcpXXUA1u+GNUKoROi9byOJ8M0nHbHYHkYICiMlqxkg1KkYmm25Sw==}
+    engines: {node: ^18.0.0 || >=20.0.0}
+    hasBin: true
+    peerDependencies:
+      '@types/node': ^18.0.0 || >=20.0.0
+      less: '*'
+      lightningcss: ^1.21.0
+      sass: '*'
+      sass-embedded: '*'
+      stylus: '*'
+      sugarss: '*'
+      terser: ^5.4.0
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+      less:
+        optional: true
+      lightningcss:
+        optional: true
+      sass:
+        optional: true
+      sass-embedded:
+        optional: true
+      stylus:
+        optional: true
+      sugarss:
+        optional: true
+      terser:
+        optional: true
+
   vite@7.3.7:
     resolution: {integrity: sha512-AHEzTORMbi7/7aXp7w7KZ5+DCUdSeLsJz0grY8xHpc9DHdYb0vQu6DqJfm2tOw3gDExNgPgnJTXxM6syYFHaCA==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -7641,6 +7757,11 @@ snapshots:
   '@aw-web-design/x-default-browser@1.4.126':
     dependencies:
       default-browser-id: 3.0.0
+
+  '@axe-core/playwright@4.11.1(playwright-core@1.48.2)':
+    dependencies:
+      axe-core: 4.11.4
+      playwright-core: 1.48.2
 
   '@babel/code-frame@7.29.7':
     dependencies:
@@ -9146,6 +9267,73 @@ snapshots:
 
   '@phun-ky/typeof@2.0.3': {}
 
+  '@playwright/experimental-ct-core@1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)':
+    dependencies:
+      playwright: 1.42.1
+      playwright-core: 1.42.1
+      vite: 5.4.21(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)
+    transitivePeerDependencies:
+      - '@types/node'
+      - less
+      - lightningcss
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - terser
+
+  '@playwright/experimental-ct-vue2@1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@2.7.15)':
+    dependencies:
+      '@playwright/experimental-ct-core': 1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)
+      '@vitejs/plugin-vue2': 2.3.1(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@2.7.15)
+    transitivePeerDependencies:
+      - '@types/node'
+      - less
+      - lightningcss
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - terser
+      - vite
+      - vue
+
+  '@playwright/experimental-ct-vue2@1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@3.5.42(typescript@5.9.2))':
+    dependencies:
+      '@playwright/experimental-ct-core': 1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)
+      '@vitejs/plugin-vue2': 2.3.1(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@3.5.42(typescript@5.9.2))
+    transitivePeerDependencies:
+      - '@types/node'
+      - less
+      - lightningcss
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - terser
+      - vite
+      - vue
+
+  '@playwright/experimental-ct-vue@1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@3.5.42(typescript@5.9.2))':
+    dependencies:
+      '@playwright/experimental-ct-core': 1.42.1(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1)
+      '@vitejs/plugin-vue': 4.6.2(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@3.5.42(typescript@5.9.2))
+    transitivePeerDependencies:
+      - '@types/node'
+      - less
+      - lightningcss
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - terser
+      - vite
+      - vue
+
+  '@playwright/test@1.42.1':
+    dependencies:
+      playwright: 1.42.1
+
   '@popperjs/core@2.11.8': {}
 
   '@radix-ui/number@1.0.1':
@@ -10606,6 +10794,16 @@ snapshots:
       vite: 7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3)
       vue: 2.7.15
 
+  '@vitejs/plugin-vue2@2.3.1(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@3.5.42(typescript@5.9.2))':
+    dependencies:
+      vite: 7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3)
+      vue: 3.5.42(typescript@5.9.2)
+
+  '@vitejs/plugin-vue@4.6.2(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@3.5.42(typescript@5.9.2))':
+    dependencies:
+      vite: 7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3)
+      vue: 3.5.42(typescript@5.9.2)
+
   '@vitejs/plugin-vue@5.1.4(vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3))(vue@3.5.42(typescript@5.9.2))':
     dependencies:
       vite: 7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3)
@@ -11142,6 +11340,8 @@ snapshots:
       possible-typed-array-names: 1.1.0
 
   axe-core@4.10.3: {}
+
+  axe-core@4.11.4: {}
 
   babel-core@7.0.0-bridge.0(@babel/core@7.28.3):
     dependencies:
@@ -12428,6 +12628,9 @@ snapshots:
       graceful-fs: 4.2.11
       jsonfile: 6.2.0
       universalify: 2.0.1
+
+  fsevents@2.3.2:
+    optional: true
 
   fsevents@2.3.3:
     optional: true
@@ -14246,6 +14449,16 @@ snapshots:
       exsolve: 1.0.8
       pathe: 2.0.3
 
+  playwright-core@1.42.1: {}
+
+  playwright-core@1.48.2: {}
+
+  playwright@1.42.1:
+    dependencies:
+      playwright-core: 1.42.1
+    optionalDependencies:
+      fsevents: 2.3.2
+
   pluralize@8.0.0: {}
 
   polished@4.3.1:
@@ -15566,6 +15779,17 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
+
+  vite@5.4.21(@types/node@24.13.2)(sass@1.101.0)(terser@5.43.1):
+    dependencies:
+      esbuild: 0.25.0
+      postcss: 8.5.18
+      rollup: 4.59.0
+    optionalDependencies:
+      '@types/node': 24.13.2
+      fsevents: 2.3.3
+      sass: 1.101.0
+      terser: 5.43.1
 
   vite@7.3.7(@types/node@24.13.2)(jiti@2.6.1)(sass@1.101.0)(terser@5.43.1)(yaml@2.8.3):
     dependencies:
