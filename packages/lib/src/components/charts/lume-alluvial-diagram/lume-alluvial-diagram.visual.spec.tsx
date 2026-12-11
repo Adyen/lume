@@ -63,6 +63,7 @@ test.describe('LumeAlluvialDiagram', () => {
         const node = component.locator('[data-j-alluvial-group__node-block]').first();
         await test.expect(node).toBeVisible();
         await moveMouseToElementCenter(page, node);
+        await test.expect(component.getByText('60', { exact: true })).toBeVisible();
         await lumeTestUtility.expectToPass();
     });
 });
