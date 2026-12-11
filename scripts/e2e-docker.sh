@@ -12,7 +12,7 @@ fi
 repo_dir="$(cd -- "$(dirname "$0")/.." >/dev/null 2>&1 && pwd -P)"
 worktree_id="$(printf '%s' "$repo_dir" | shasum -a 256 | cut -c1-12)"
 container_name="lume-visual-tests-${worktree_id}"
-playwright_image="${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:v1.48.2-noble}"
+playwright_image="${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:v1.52.0-noble}"
 pnpm_version="$(node -p "require('${repo_dir}/package.json').packageManager.split('@')[1]")"
 
 ensure_container() {
