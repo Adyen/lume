@@ -24,6 +24,12 @@
         "build:vite": "vite build",
         "build:storybook": "sb build -c .storybook",
         "build:types": "vue-tsc -p ./tsconfig.d.json",
+        "e2e": "../../scripts/e2e-docker.sh vue2",
+        "e2e:a11y": "pnpm run e2e:clean && LUME_TEST_TYPE=a11y playwright test -c ./playwright.integration.config.mts",
+        "e2e:ci": "pnpm run e2e:clean && playwright test -c ./playwright.integration.config.mts",
+        "e2e:ci:update": "pnpm run e2e:clean && LUME_TEST_TYPE=visual playwright test -c ./playwright.integration.config.mts --update-snapshots",
+        "e2e:clean": "rm -rf playwright/.cache || true",
+        "e2e:update": "../../scripts/e2e-docker.sh vue2 --update-snapshots",
         "pack": "pnpm pack --pack-destination ../../",
         "storybook": "sb dev -p 9002 -c .storybook",
         "test": "vitest run --config=vitest.config.ts --coverage"
@@ -38,6 +44,9 @@
     },
     "devDependencies": {
         "@adyen/lume-core": "workspace:@adyen/lume-core@*",
+        "@axe-core/playwright": "4.11.1",
+        "@playwright/experimental-ct-vue2": "1.48.2",
+        "@playwright/test": "1.48.2",
         "@storybook/addon-a11y": "7.6.21",
         "@storybook/addon-actions": "7.6.21",
         "@storybook/addon-essentials": "7.6.21",

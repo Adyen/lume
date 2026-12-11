@@ -20,6 +20,9 @@
         "d3-sankey": "0.12.3"
     },
     "devDependencies": {
+        "@axe-core/playwright": "4.11.1",
+        "@playwright/experimental-ct-vue2": "1.48.2",
+        "@playwright/test": "1.48.2",
         "@storybook/addon-actions": "7.6.21",
         "@storybook/vue3": "10.6.2",
         "@testing-library/dom": "10.4.1",
