@@ -81,16 +81,18 @@ jobs:
   visual-a11y-tests:
     name: Visual & a11y tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.52.0-noble
     steps:
       - name: Checkout the repo
         uses: actions/checkout@v3
 
-      - name: Use Node version from .nvmrc
+      # Node 24.16+ hangs zip extraction in Playwright <1.60 (nodejs/node#63495, microsoft/playwright#41000)
+      - name: Use Node 24.11
         uses: actions/setup-node@v4
         with:
-          node-version-file: ".nvmrc"
+          node-version: "24.11"
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
