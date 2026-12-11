@@ -2,11 +2,7 @@
     <div style="height: 360px; width: 540px">
         <lume-alluvial-diagram :data="data" title="Students performance in science exam" :options="options">
             <template #node-text-students="{ node }">
-                <tspan
-                    style="cursor: pointer"
-                    @mouseenter="targetElement = $event.target as Element"
-                    @mouseleave="targetElement = null"
-                >
+                <tspan style="cursor: pointer" @mouseenter="onMouseEnter" @mouseleave="targetElement = null">
                     ℹ️
                 </tspan>
                 <lume-alluvial-node-label dx="4"> Custom label </lume-alluvial-node-label>
@@ -87,4 +83,8 @@
     } as const;
 
     const targetElement = ref<Element | null>(null);
+
+    function onMouseEnter(event: MouseEvent) {
+        targetElement.value = event.target as Element;
+    }
 </script>

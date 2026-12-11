@@ -207,10 +207,14 @@ export default tseslint.config([
 
     globalIgnores([
         '**/.cache/',
+        '**/.pnpm-docker/',
         '**/coverage/',
         '**/dist/',
         '**/node_modules/',
         '**/node-compile-cache/',
+        '**/playwright/.cache/',
+        '**/playwright-report/',
+        '**/test-results/',
         '**/@types/',
         '**/storybook-static/',
         'storybook/',

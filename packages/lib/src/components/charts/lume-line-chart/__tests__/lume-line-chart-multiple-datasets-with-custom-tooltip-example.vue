@@ -22,8 +22,7 @@
                 >
                     <template #title>
                         <button @click="showSummary = !showSummary">
-                            <template v-if="showSummary"> Hide </template>
-                            <template v-else> Show </template> additional information
+                            {{ showSummary ? 'Hide' : 'Show' }} additional information
                         </button>
                     </template>
                     <template #summary>
