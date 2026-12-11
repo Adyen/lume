@@ -106,9 +106,13 @@ jobs:
         run: pnpm --filter='./packages/vue3' exec playwright install chromium
 
       - name: Run Vue 2 visual & a11y tests
+        env:
+          NODE_OPTIONS: "--no-experimental-strip-types"
         run: pnpm run e2e:ci:vue2
 
       - name: Run Vue 3 visual & a11y tests
+        env:
+          NODE_OPTIONS: "--no-experimental-strip-types"
         run: pnpm run e2e:ci:vue3
     permissions:
       contents: read
