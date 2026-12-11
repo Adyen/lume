@@ -96,7 +96,9 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          pnpm install --frozen-lockfile
 
       - name: Install Playwright Chromium
         run: pnpm --filter='./packages/vue3' exec playwright install chromium
