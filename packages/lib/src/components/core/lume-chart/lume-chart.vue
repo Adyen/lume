@@ -223,7 +223,9 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, onMounted, type PropType, provide, ref, toRefs, useSlots, watch } from 'vue';
+    import type { LumeChartProps } from './lume-chart.types';
+
+    import { computed, onMounted, provide, ref, toRefs, useSlots, watch } from 'vue';
 
     import LumeAxis from '@/components/core/lume-axis';
     import LumeBar from '@/components/core/lume-bar';
@@ -234,7 +236,6 @@
 
     import { useBase } from '@/composables/base';
     import { useEvents } from '@/composables/events';
-    import { withChartProps } from '@/composables/props';
     import { isScale, type Scale, useBaseScales } from '@/composables/scales';
     import { useOptions } from '@/composables/options';
     import { checkNegativeValues, useNegativeValues } from '@/composables/negative-values';
@@ -252,14 +253,21 @@
     import type { ChartEmits } from '@/types/events';
     import type { ContainerSize } from '@/types/size';
     import type { ChartOptions } from '@/types/options';
-    import type { BarLineChartType } from '@/types/utils';
+    import { Colors } from '@/types/utils';
 
-    const props = defineProps({
-        ...withChartProps(),
-        chartType: {
-            type: String as PropType<BarLineChartType>,
-            default: null,
-        },
+    const props = withDefaults(defineProps<LumeChartProps>(), {
+        labels: undefined,
+        color: Colors.Skyblue,
+        title: null,
+        chartTitle: null,
+        chartDescription: null,
+        xScale: null,
+        yScale: null,
+        options: () => ({}),
+        classList: () => [],
+        hoveredIndex: null,
+        orientation: ORIENTATIONS.VERTICAL,
+        chartType: null,
     });
 
     const slots = useSlots();

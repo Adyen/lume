@@ -22,27 +22,19 @@
 </script>
 
 <script setup lang="ts">
+    import type { LumePointProps } from './lume-point.types';
+
     import { computed, onMounted, ref } from 'vue';
 
     import { Colors } from '@/types/utils';
     import { svgCheck } from '@/utils/svg-check';
 
-    const props = withDefaults(
-        defineProps<{
-            x: number;
-            y: number;
-            color?: Colors | string;
-            radius?: number;
-            active?: boolean;
-            visible?: boolean;
-        }>(),
-        {
-            color: Colors.Skyblue,
-            radius: DEFAULT_RADIUS,
-            active: false,
-            visible: false,
-        }
-    );
+    const props = withDefaults(defineProps<LumePointProps>(), {
+        color: Colors.Skyblue,
+        radius: DEFAULT_RADIUS,
+        active: false,
+        visible: false,
+    });
 
     const emit = defineEmits<{ (e: 'click', p: MouseEvent): void }>();
 

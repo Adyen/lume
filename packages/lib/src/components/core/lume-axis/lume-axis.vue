@@ -40,13 +40,11 @@
 </template>
 
 <script lang="ts">
+    import { POSITIONS } from './lume-axis.types';
+
     enum SCALE_MIXIN_MAP {
         bandScale = 'band-scale-axis',
         linearScale = 'linear-scale-axis',
-    }
-    enum POSITIONS {
-        left = 'left',
-        bottom = 'bottom',
     }
     enum TYPES {
         x = POSITIONS.bottom,
@@ -55,22 +53,22 @@
 </script>
 
 <script setup lang="ts">
-    import { computed, inject, onMounted, type PropType, reactive, ref, type Ref, toRefs, watch } from 'vue';
+    import type { LumeAxisProps } from './lume-axis.types';
+
+    import { computed, inject, onMounted, reactive, ref, type Ref, toRefs, watch } from 'vue';
     import { ticks as d3TickGenerator, type ScaleBand } from 'd3';
 
     import LumeTick from './components/lume-tick';
 
     import { useFormat } from '@/composables/format';
-    import { useOptions, withOptions } from '@/composables/options';
-    import { type ComputedScaleBand, type Scale } from '@/composables/scales';
+    import { useOptions } from '@/composables/options';
+    import { type ComputedScaleBand } from '@/composables/scales';
     import { useSkip } from './composables/lume-skip';
 
     import { AXIS_GHOST_PADDING, ORIENTATIONS } from '@/utils/constants';
     import { isBandScale, isScaleEmpty } from '@/utils/helpers';
     import { svgCheck } from '@/utils/svg-check';
-    import type { ContainerSize } from '@/types/size';
     import type { AxisOptions } from '@/types/options';
-    import type { Orientation } from '@/types/utils';
     import type { AxisMixin, AxisMixinFunction, TickAttributes } from './types';
 
     import { xOptions, yOptions } from './defaults';
@@ -80,34 +78,14 @@
     const AXIS_LABEL_OFFSET = 16; // 8px + 8px on each side
     const AXIS_LABEL_RIGHT_LEEWAY = 2; // Measured label width can be slightly below the rendered one
 
-    const props = defineProps({
-        scale: {
-            type: Function as PropType<Scale>,
-            default: null,
-        },
-        type: {
-            type: String,
-            default: undefined,
-            validator: (value: string) => value in TYPES,
-        },
-        position: {
-            type: String as PropType<POSITIONS>,
-            default: undefined,
-            validator: (value: string) => value in POSITIONS,
-        },
-        containerSize: {
-            type: Object as PropType<ContainerSize>,
-            default: () => ({ width: 0, height: 0 }),
-        },
-        hoveredIndex: {
-            type: Number,
-            default: -1,
-        },
-        orientation: {
-            type: String as PropType<Orientation>,
-            default: ORIENTATIONS.VERTICAL,
-        },
-        ...withOptions<AxisOptions>(),
+    const props = withDefaults(defineProps<LumeAxisProps>(), {
+        scale: null,
+        type: undefined,
+        position: undefined,
+        containerSize: () => ({ width: 0, height: 0 }),
+        hoveredIndex: -1,
+        orientation: ORIENTATIONS.VERTICAL,
+        options: () => ({}),
     });
 
     const emit = defineEmits<{

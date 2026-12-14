@@ -20,18 +20,11 @@
 </template>
 
 <script setup lang="ts">
-    import { type PropType } from 'vue';
-    import type { InternalData } from '@/types/dataset';
-    import type { LegendEventPayload } from '@/types/events';
-    import { dataValidator } from '@/utils/helpers';
+    import type { LumeChartLegendProps } from './lume-chart-legend.types';
 
-    defineProps({
-        data: {
-            type: Array as PropType<InternalData>,
-            validator: dataValidator,
-            required: true,
-        },
-    });
+    import type { LegendEventPayload } from '@/types/events';
+
+    defineProps<LumeChartLegendProps>();
 
     const emit = defineEmits<{
         (e: 'click' | 'mouseenter', p: LegendEventPayload): void;

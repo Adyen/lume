@@ -16,11 +16,10 @@
 </template>
 
 <script lang="ts" setup>
-    defineProps({
-        color: {
-            type: String,
-            default: null,
-        },
+    import type { LumeTooltipItemProps } from './lume-tooltip-item.types';
+
+    withDefaults(defineProps<LumeTooltipItemProps>(), {
+        color: null,
     });
 </script>
 

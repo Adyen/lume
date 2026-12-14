@@ -16,13 +16,6 @@ describe('LumeChartLegend', () => {
         expect(container.querySelectorAll('[data-j-chart-legend__symbol]')).toHaveLength(numberOfSets);
     });
 
-    test('should reject data when color is missing', () => {
-        const data = generateData(1, 7, 1000, false, false, false);
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        expect((LumeLegend as any).props.data.validator(data)).toBe(false);
-    });
-
     describe('Events API', () => {
         it('should emit click with item details when user clicks a legend item', async () => {
             const data = generateData(3, 7, 1000, false, false, true);

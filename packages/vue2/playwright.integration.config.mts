@@ -1,6 +1,7 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/experimental-ct-vue2';
 import { setDefaultResultOrder } from 'node:dns';
 import { resolve } from 'node:path';
+import VueBetterDefine from '@vue-macros/better-define/vite';
 import vue from '@vitejs/plugin-vue2';
 import type { UserConfig } from 'vite';
 
@@ -49,7 +50,7 @@ export default defineConfig<LumeTestOptions>({
                     },
                 },
             },
-            plugins: [vue()],
+            plugins: [VueBetterDefine({ version: 2 }), vue()],
             resolve: {
                 alias: {
                     '@': resolve(import.meta.dirname, '../lib/src'),

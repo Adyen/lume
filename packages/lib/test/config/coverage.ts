@@ -13,6 +13,7 @@ export const LUME_COVERAGE_EXCLUDE = [
     '**/index.ts',
     '**/plugin.ts',
     '**/types.ts',
+    '**/*.types.ts',
     '**/types/**',
     '**/docs/**',
     '**/playground/**',

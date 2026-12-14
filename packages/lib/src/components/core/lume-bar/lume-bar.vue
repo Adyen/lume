@@ -23,51 +23,23 @@
     />
 </template>
 
-<script lang="ts">
-    type BarTransitionProperty = 'width' | 'height';
-</script>
-
 <script setup lang="ts">
-    import { computed, onMounted, type PropType, ref, toRefs } from 'vue';
+    import type { LumeBarProps } from './lume-bar.types';
+
+    import { computed, onMounted, ref, toRefs } from 'vue';
 
     import { useBarSizing } from './composables/bar-sizing';
     import { useBarTransition } from './composables/bar-transition';
 
     import { svgCheck } from '@/utils/svg-check';
 
-    const props = defineProps({
-        x: {
-            type: Number,
-            default: 0,
-        },
-        y: {
-            type: Number,
-            default: 0,
-        },
-        width: {
-            type: Number,
-            required: true,
-        },
-        height: {
-            type: Number,
-            required: true,
-        },
-        classList: {
-            type: [String, Array] as PropType<string | Array<string>>,
-            default: '',
-        },
-        isFaded: {
-            type: Boolean,
-            default: false,
-        },
-        isNegative: {
-            type: Boolean,
-            default: false,
-        },
-        transition: {
-            type: [String, Boolean] as PropType<BarTransitionProperty | false>,
-            default: false,
-        },
+    const props = withDefaults(defineProps<LumeBarProps>(), {
+        x: 0,
+        y: 0,
+        classList: '',
+        isFaded: false,
+        isNegative: false,
+        transition: false,
     });
 
     const emit = defineEmits<{
