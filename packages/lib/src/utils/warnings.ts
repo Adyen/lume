@@ -12,6 +12,9 @@ export enum Warnings {
     // SVG rules
     NotContainedInSvg = 'This component is an `SVGElement`, thus it is required to be inside an `<svg>` container.',
 
+    // Accessibility
+    MissingChartTitle = 'No accessible chart title provided. Pass `chartTitle`, `title`, or a value-axis title so screen readers can identify this chart.',
+
     // Hovered index
     InvalidHoveredIndex = 'The provided hovered index is not valid for the data of this chart.',
     InvalidHoveredElement = 'The provided hovered element is not valid for the data of this diagram.',

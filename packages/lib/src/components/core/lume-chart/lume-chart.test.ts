@@ -113,6 +113,89 @@ describe('LumeChart', () => {
         expect(emitted()['legend-click']).toBeTruthy();
     });
 
+    test('should use visible title as the figure accessible name when chartTitle is not provided', () => {
+        const { container, getByRole } = renderChart(LumeChart, {
+            slots: {
+                groups: 'Mock groups',
+            },
+            props: {
+                ...defaultProps,
+                title: 'Monthly Revenue',
+            },
+        });
+
+        const figure = getByRole('figure');
+        const titleEl = container.querySelector('svg > title');
+
+        expect(figure.getAttribute('aria-labelledby')).toBe(titleEl.id);
+        expect(titleEl.textContent).toBe('Monthly Revenue');
+    });
+
+    test('should prefer chartTitle over title and forward chartDescription to the figure', () => {
+        const { container, getByRole } = renderChart(LumeChart, {
+            slots: {
+                groups: 'Mock groups',
+            },
+            props: {
+                ...defaultProps,
+                title: 'Revenue',
+                chartTitle: 'Monthly Revenue in EUR',
+                chartDescription: 'Shows steady growth from January to July.',
+            },
+        });
+
+        const figure = getByRole('figure');
+        const titleEl = container.querySelector('svg > title');
+        const descEl = container.querySelector('svg > desc');
+
+        expect(figure.getAttribute('aria-labelledby')).toBe(titleEl.id);
+        expect(titleEl.textContent).toBe('Monthly Revenue in EUR');
+        expect(figure.getAttribute('aria-describedby')).toBe(descEl.id);
+        expect(descEl.textContent).toBe('Shows steady growth from January to July.');
+    });
+
+    test('should fall back to the y-axis title for the figure accessible name on vertical charts', () => {
+        const { container, getByRole } = renderChart(LumeChart, {
+            slots: {
+                groups: 'Mock groups',
+            },
+            props: {
+                ...defaultProps,
+                options: {
+                    yAxisOptions: { title: 'Sales (EUR)' },
+                },
+            },
+        });
+
+        const figure = getByRole('figure');
+        const titleEl = container.querySelector('svg > title');
+
+        expect(figure.getAttribute('aria-labelledby')).toBe(titleEl.id);
+        expect(titleEl.textContent).toBe('Sales (EUR)');
+    });
+
+    test('should fall back to the x-axis title for the figure accessible name on horizontal charts', () => {
+        const { container, getByRole } = renderChart(LumeChart, {
+            slots: {
+                groups: 'Mock groups',
+            },
+            props: {
+                ...defaultProps,
+                orientation: 'horizontal',
+                options: {
+                    xAxisOptions: { title: 'Conversions' },
+                    yAxisOptions: { title: 'Channel' },
+                },
+            },
+        });
+
+        const figure = getByRole('figure');
+        const titleEl = container.querySelector('svg > title');
+
+        expect(figure.getAttribute('aria-labelledby')).toBe(titleEl.id);
+        expect(titleEl.textContent).toBe('Conversions');
+    });
+
     describe('Events API', () => {
         it('should emit rendered once when mounted', () => {
             const { emitted } = renderChart(LumeChart, {

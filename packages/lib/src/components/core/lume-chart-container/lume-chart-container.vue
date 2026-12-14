@@ -1,6 +1,8 @@
 <template>
-    <div
+    <figure
         ref="resizeRef"
+        :aria-labelledby="titleId"
+        :aria-describedby="descId"
         class="lume-chart-container"
         :class="{
             'lume-chart-container--minimum': !noMinSize,
@@ -21,6 +23,8 @@
             @mouseenter="emit('mouseenter', $event)"
             @mouseleave="emit('mouseleave', $event)"
         >
+            <title v-if="resolvedChartTitle" :id="titleId">{{ resolvedChartTitle }}</title>
+            <desc v-if="resolvedChartDescription" :id="descId">{{ resolvedChartDescription }}</desc>
             <g
                 :transform="`translate(${margins.left}, ${margins.top})`"
                 class="lume-chart-container__group"
@@ -33,15 +37,16 @@
         <slot name="footer" />
 
         <slot name="extra" />
-    </div>
+    </figure>
 </template>
 
 <script setup lang="ts">
-    import { computed, type PropType, ref, toRefs, watchEffect } from 'vue';
+    import { computed, inject, onMounted, type PropType, ref, toRefs, watchEffect } from 'vue';
 
     import { orientationValidator } from '@/composables/props';
     import { useResizeObserver } from '@/composables/resize';
     import { ORIENTATIONS } from '@/utils/constants';
+    import { warn, Warnings } from '@/utils/warnings';
     import type { InternalMargins, Orientation } from '@/types/utils';
     import type { ContainerSize } from '@/types/size';
 
@@ -67,6 +72,18 @@
             default: ORIENTATIONS.VERTICAL,
             validator: orientationValidator,
         },
+        chartId: {
+            type: String,
+            default: null,
+        },
+        chartTitle: {
+            type: String,
+            default: null,
+        },
+        chartDescription: {
+            type: String,
+            default: null,
+        },
     });
 
     const emit = defineEmits<{
@@ -76,6 +93,21 @@
     }>();
 
     const { margins, containerSize } = toRefs(props);
+
+    const injectedChartID = inject<string | null>('chartID', null);
+    const fallbackChartID = crypto.randomUUID();
+
+    const resolvedChartID = computed(() => props.chartId || injectedChartID || fallbackChartID);
+    const resolvedChartTitle = computed(() => props.chartTitle?.trim() || null);
+    const resolvedChartDescription = computed(() => props.chartDescription?.trim() || null);
+    const titleId = computed(() => (resolvedChartTitle.value ? `${resolvedChartID.value}-title` : undefined));
+    const descId = computed(() => (resolvedChartDescription.value ? `${resolvedChartID.value}-desc` : undefined));
+
+    onMounted(() => {
+        if (!resolvedChartTitle.value) {
+            warn(Warnings.MissingChartTitle);
+        }
+    });
 
     const root = ref<SVGElement>(null);
     const { resizeRef, resizeState } = useResizeObserver();
