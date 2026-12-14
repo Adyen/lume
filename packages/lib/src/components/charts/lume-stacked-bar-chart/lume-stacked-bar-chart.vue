@@ -26,19 +26,30 @@
     import { useBase } from '@/composables/base';
     import { useEvents } from '@/composables/events';
     import { useOptions } from '@/composables/options';
-    import { withChartProps } from '@/composables/props';
     import { useBarMixin } from '@/components/groups/lume-bar-group/composables/bar-mixin';
     import { useStackedAxes } from '@/components/groups/lume-bar-group/composables/stacked-mixin';
 
     import type { BarChartOptions } from '@/types/options';
     import type { ChartEmits } from '@/types/events';
+    import { Colors } from '@/types/utils';
     import { ORIENTATIONS } from '@/utils/constants';
     import { excludeGroups } from '@/utils/helpers';
 
     import { options as defaultOptions } from './defaults';
+    import type { LumeStackedBarChartProps } from './lume-stacked-bar-chart.types';
 
-    const props = defineProps({
-        ...withChartProps<BarChartOptions>(),
+    const props = withDefaults(defineProps<LumeStackedBarChartProps>(), {
+        labels: undefined,
+        color: Colors.Skyblue,
+        title: null,
+        chartTitle: null,
+        chartDescription: null,
+        xScale: null,
+        yScale: null,
+        options: () => ({}),
+        classList: () => [],
+        hoveredIndex: null,
+        orientation: ORIENTATIONS.VERTICAL,
     });
 
     // https://github.com/vuejs/core/issues/4294#issuecomment-1480392140
