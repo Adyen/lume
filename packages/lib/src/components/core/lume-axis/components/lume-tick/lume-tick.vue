@@ -22,43 +22,14 @@
 </template>
 
 <script setup lang="ts">
-    import { type PropType, ref } from 'vue';
+    import type { LumeTickProps } from './lume-tick.types';
 
-    import { type AxisMixinFunction } from '../../types';
+    import { ref } from 'vue';
 
-    defineProps({
-        value: {
-            type: [String, Number],
-            required: true,
-        },
-        group: {
-            type: Object as PropType<ReturnType<AxisMixinFunction>>,
-            required: true,
-        },
-        ghost: {
-            type: Object as PropType<ReturnType<AxisMixinFunction>>,
-            required: true,
-        },
-        label: {
-            type: Object as PropType<ReturnType<AxisMixinFunction>>,
-            required: true,
-        },
-        gridline: {
-            type: Object as PropType<ReturnType<AxisMixinFunction>>,
-            required: true,
-        },
-        isHovered: {
-            type: Boolean,
-            default: false,
-        },
-        isHidden: {
-            type: Boolean,
-            default: false,
-        },
-        withGridlines: {
-            type: Boolean,
-            default: true,
-        },
+    withDefaults(defineProps<LumeTickProps>(), {
+        isHovered: false,
+        isHidden: false,
+        withGridlines: true,
     });
 
     const emit = defineEmits<{

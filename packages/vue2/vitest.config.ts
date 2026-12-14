@@ -1,3 +1,4 @@
+import VueBetterDefine from '@vue-macros/better-define/vite';
 import vue from '@vitejs/plugin-vue2';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
@@ -36,5 +37,5 @@ export default defineConfig({
             },
         ],
     },
-    plugins: [vue()],
+    plugins: [VueBetterDefine({ version: 2 }), vue()],
 });

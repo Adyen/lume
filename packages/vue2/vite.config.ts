@@ -1,5 +1,6 @@
 import { join } from 'path';
 import { defineConfig } from 'vite';
+import VueBetterDefine from '@vue-macros/better-define/vite';
 import vue from '@vitejs/plugin-vue2';
 
 import { lumeStylesPlugin } from '../lib/vite-styles-plugin';
@@ -29,7 +30,7 @@ export default defineConfig({
             },
         },
     },
-    plugins: [vue(), lumeStylesPlugin(libSrcDir)],
+    plugins: [VueBetterDefine({ version: 2 }), vue(), lumeStylesPlugin(libSrcDir)],
     resolve: {
         alias: {
             '@': libSrcDir,

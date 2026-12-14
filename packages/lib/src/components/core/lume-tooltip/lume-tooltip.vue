@@ -44,85 +44,31 @@
     </div>
 </template>
 
-<script lang="ts">
-    interface TooltipItem {
-        color?: string;
-        label: string;
-        value?: number | string;
-        isSummary?: true;
-    }
-</script>
-
 <script setup lang="ts">
-    import {
-        computed,
-        nextTick,
-        onBeforeUnmount,
-        onMounted,
-        type PropType,
-        ref,
-        type Ref,
-        toRefs,
-        useSlots,
-        watch,
-    } from 'vue';
-    import {
-        createPopper,
-        type Placement,
-        type Instance as PopperInstance,
-        type PositioningStrategy,
-    } from '@popperjs/core';
+    import type { LumeTooltipProps } from './lume-tooltip.types';
+
+    import { computed, nextTick, onBeforeUnmount, onMounted, ref, type Ref, toRefs, useSlots, watch } from 'vue';
+    import { createPopper, type Instance as PopperInstance, type PositioningStrategy } from '@popperjs/core';
 
     import LumeTooltipTitle from './components/lume-tooltip-title';
     import LumeTooltipSummary from './components/lume-tooltip-summary';
     import LumeTooltipItem from './components/lume-tooltip-item';
 
     import { useFormat } from '@/composables/format';
-    import { useOptions, withOptions } from '@/composables/options';
+    import { useOptions } from '@/composables/options';
 
     import type { TooltipOptions } from '@/types/options';
 
-    import { TOOLTIP_POSITIONS } from '@/utils/constants';
-
-    const props = defineProps({
-        opened: {
-            type: Boolean,
-            default: false,
-        },
-        targetElement: {
-            type: Element,
-            default: null,
-        },
-        items: {
-            type: Array as PropType<Array<TooltipItem>>,
-            required: true,
-        },
-        position: {
-            type: String as PropType<Placement>,
-            default: 'auto',
-            validator: (value: string) => TOOLTIP_POSITIONS.includes(value as (typeof TOOLTIP_POSITIONS)[number]),
-        },
-        fixedPositioning: {
-            type: Boolean,
-            default: false,
-        },
-        inverse: {
-            type: Boolean,
-            default: false,
-        },
-        modifiers: {
-            type: Array,
-            default: null,
-        },
-        title: {
-            type: [String, Number],
-            default: null,
-        },
-        summary: {
-            type: String,
-            default: null,
-        },
-        ...withOptions<TooltipOptions>(),
+    const props = withDefaults(defineProps<LumeTooltipProps>(), {
+        opened: false,
+        targetElement: null,
+        position: 'auto',
+        fixedPositioning: false,
+        inverse: false,
+        modifiers: null,
+        title: null,
+        summary: null,
+        options: () => ({}),
     });
 
     const emit = defineEmits<{

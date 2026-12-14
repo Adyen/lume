@@ -41,49 +41,23 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, inject, onMounted, type PropType, ref, toRefs, watchEffect } from 'vue';
+    import { computed, inject, onMounted, ref, toRefs, watchEffect } from 'vue';
 
-    import { orientationValidator } from '@/composables/props';
     import { useResizeObserver } from '@/composables/resize';
     import { ORIENTATIONS } from '@/utils/constants';
     import { warn, Warnings } from '@/utils/warnings';
-    import type { InternalMargins, Orientation } from '@/types/utils';
     import type { ContainerSize } from '@/types/size';
 
-    const props = defineProps({
-        margins: {
-            type: Object as PropType<InternalMargins>,
-            required: true,
-        },
-        containerSize: {
-            type: Object as PropType<ContainerSize>,
-            default: () => ({ width: 0, height: 0 }),
-        },
-        transparentBackground: {
-            type: Boolean,
-            default: false,
-        },
-        noMinSize: {
-            type: Boolean,
-            default: false,
-        },
-        orientation: {
-            type: String as PropType<Orientation>,
-            default: ORIENTATIONS.VERTICAL,
-            validator: orientationValidator,
-        },
-        chartId: {
-            type: String,
-            default: null,
-        },
-        chartTitle: {
-            type: String,
-            default: null,
-        },
-        chartDescription: {
-            type: String,
-            default: null,
-        },
+    import type { LumeChartContainerProps } from './lume-chart-container.types';
+
+    const props = withDefaults(defineProps<LumeChartContainerProps>(), {
+        containerSize: () => ({ width: 0, height: 0 }),
+        transparentBackground: false,
+        noMinSize: false,
+        orientation: ORIENTATIONS.VERTICAL,
+        chartId: null,
+        chartTitle: null,
+        chartDescription: null,
     });
 
     const emit = defineEmits<{

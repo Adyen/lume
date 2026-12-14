@@ -23,41 +23,21 @@
 </script>
 
 <script setup lang="ts">
+    import type { LumeLineProps } from './lume-line.types';
+
     import { onMounted, ref } from 'vue';
 
     import { svgCheck } from '@/utils/svg-check';
 
     import { Colors } from '@/types/utils';
 
-    defineProps({
-        pathDefinition: {
-            type: String,
-            required: true,
-        },
-        width: {
-            type: Number,
-            default: DEFAULT_LINE_WIDTH,
-        },
-        color: {
-            type: String,
-            default: Colors.Skyblue,
-        },
-        dashed: {
-            type: Boolean,
-            default: false,
-        },
-        transition: {
-            type: Boolean,
-            default: true,
-        },
-        animationDelay: {
-            type: Number,
-            default: 0,
-        },
-        animationDuration: {
-            type: Number,
-            default: 0.2,
-        },
+    withDefaults(defineProps<LumeLineProps>(), {
+        width: DEFAULT_LINE_WIDTH,
+        color: Colors.Skyblue,
+        dashed: false,
+        transition: true,
+        animationDelay: 0,
+        animationDuration: 0.2,
     });
 
     const emit = defineEmits<{ (e: 'click', p: MouseEvent): void }>();
