@@ -29,18 +29,25 @@
     import LumeAlluvialGroup from '@/components/groups/lume-alluvial-group';
 
     import { useEvents } from '@/composables/events';
-    import { withDiagramProps } from '@/composables/props';
     import { useOptions } from '@/composables/options';
 
     import type { ChartEmits } from '@/types/events';
     import type { AlluvialDiagramOptions } from '@/types/options';
+    import { Colors } from '@/types/utils';
 
-    import { excludeChartSlots, excludeGroups, singleDatasetValidator } from '@/utils/helpers';
+    import { excludeChartSlots, excludeGroups } from '@/utils/helpers';
 
     import { options as defaultOptions } from './defaults';
+    import type { LumeAlluvialDiagramProps } from './lume-alluvial-diagram.types';
 
-    const props = defineProps({
-        ...withDiagramProps<AlluvialDiagramOptions>(singleDatasetValidator),
+    const props = withDefaults(defineProps<LumeAlluvialDiagramProps>(), {
+        labels: undefined,
+        color: Colors.Skyblue,
+        title: null,
+        chartTitle: null,
+        chartDescription: null,
+        options: () => ({}),
+        hoveredElement: null,
     });
 
     // https://github.com/vuejs/core/issues/4294#issuecomment-1480392140

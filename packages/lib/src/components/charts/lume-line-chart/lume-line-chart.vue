@@ -23,17 +23,26 @@
 
     import { useEvents } from '@/composables/events';
     import { useOptions } from '@/composables/options';
-    import { withChartProps } from '@/composables/props';
 
     import type { ChartEmits } from '@/types/events';
-    import type { LineChartOptions } from '@/types/options';
+    import { Colors } from '@/types/utils';
 
     import { excludeGroups } from '@/utils/helpers';
 
     import { options as defaultOptions } from './defaults';
+    import type { LumeLineChartProps } from './lume-line-chart.types';
 
-    const props = defineProps({
-        ...withChartProps<LineChartOptions>(null, false),
+    const props = withDefaults(defineProps<LumeLineChartProps>(), {
+        labels: undefined,
+        color: Colors.Skyblue,
+        title: null,
+        chartTitle: null,
+        chartDescription: null,
+        xScale: null,
+        yScale: null,
+        options: () => ({}),
+        classList: () => [],
+        hoveredIndex: null,
     });
 
     // https://github.com/vuejs/core/issues/4294#issuecomment-1480392140

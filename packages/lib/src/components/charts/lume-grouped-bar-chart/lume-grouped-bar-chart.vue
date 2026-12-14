@@ -23,18 +23,29 @@
 
     import { useEvents } from '@/composables/events';
     import { useOptions } from '@/composables/options';
-    import { withChartProps } from '@/composables/props';
 
     import type { BarChartOptions } from '@/types/options';
     import type { ChartEmits } from '@/types/events';
+    import { Colors } from '@/types/utils';
 
     import { ORIENTATIONS } from '@/utils/constants';
     import { excludeGroups } from '@/utils/helpers';
 
     import { options as defaultOptions } from './defaults';
+    import type { LumeGroupedBarChartProps } from './lume-grouped-bar-chart.types';
 
-    const props = defineProps({
-        ...withChartProps<BarChartOptions>(),
+    const props = withDefaults(defineProps<LumeGroupedBarChartProps>(), {
+        labels: undefined,
+        color: Colors.Skyblue,
+        title: null,
+        chartTitle: null,
+        chartDescription: null,
+        xScale: null,
+        yScale: null,
+        options: () => ({}),
+        classList: () => [],
+        hoveredIndex: null,
+        orientation: ORIENTATIONS.VERTICAL,
     });
 
     // https://github.com/vuejs/core/issues/4294#issuecomment-1480392140

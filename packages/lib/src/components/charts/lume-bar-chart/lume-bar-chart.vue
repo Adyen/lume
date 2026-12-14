@@ -11,24 +11,19 @@
     </component>
 </template>
 
-<script lang="ts">
-    enum TYPES {
-        grouped = 'grouped',
-        stacked = 'stacked',
-    }
-</script>
-
 <script setup lang="ts">
-    import { computed, defineAsyncComponent, type PropType, useSlots } from 'vue';
+    import { computed, defineAsyncComponent, useSlots } from 'vue';
 
     import { useEvents } from '@/composables/events';
-    import { withChartProps } from '@/composables/props';
 
     import type { BarChartOptions, Options, TooltipOptions } from '@/types/options';
     import type { ChartEmits } from '@/types/events';
+    import { Colors } from '@/types/utils';
 
     import { ORIENTATIONS } from '@/utils/constants';
     import { excludeGroups, singleDatasetValidator } from '@/utils/helpers';
+
+    import type { LumeBarChartProps } from './lume-bar-chart.types';
 
     const LumeSingleBarChart = defineAsyncComponent(() => import('@/components/charts/lume-single-bar-chart'));
     const LumeGroupedBarChart = defineAsyncComponent(() => import('@/components/charts/lume-grouped-bar-chart'));
@@ -39,13 +34,19 @@
         ['stacked', LumeStackedBarChart],
     ]);
 
-    const props = defineProps({
-        ...withChartProps<BarChartOptions>(),
-        type: {
-            type: String as PropType<TYPES>,
-            default: null,
-            validator: (type: string): boolean => type in TYPES || type == null,
-        },
+    const props = withDefaults(defineProps<LumeBarChartProps>(), {
+        labels: undefined,
+        color: Colors.Skyblue,
+        title: null,
+        chartTitle: null,
+        chartDescription: null,
+        xScale: null,
+        yScale: null,
+        options: () => ({}),
+        classList: () => [],
+        hoveredIndex: null,
+        orientation: ORIENTATIONS.VERTICAL,
+        type: null,
     });
 
     // https://github.com/vuejs/core/issues/4294#issuecomment-1480392140

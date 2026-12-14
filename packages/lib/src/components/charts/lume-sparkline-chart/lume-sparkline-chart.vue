@@ -34,23 +34,29 @@
     import LumeChart from '@/components/core/lume-chart';
     import LumeLineGroup from '@/components/groups/lume-line-group';
 
-    import { useBase, withBase } from '@/composables/base';
+    import { useBase } from '@/composables/base';
     import { useEvents } from '@/composables/events';
-    import { useOptions, withOptions } from '@/composables/options';
+    import { useOptions } from '@/composables/options';
     import { useLineNullValues } from '@/composables/line-null-values';
     import { useSparklineArea } from './composables/sparkline-area';
 
     import type { Data } from '@/types/dataset';
     import type { ChartEmits } from '@/types/events';
     import type { ContainerSize } from '@/types/size';
-    import type { LineChartOptions, Options } from '@/types/options';
+    import type { Options } from '@/types/options';
+    import { Colors } from '@/types/utils';
 
     import { options as defaultOptions } from './defaults';
+    import type { LumeSparklineChartProps } from './lume-sparkline-chart.types';
     import { excludeGroups } from '@/utils/helpers';
 
-    const props = defineProps({
-        ...withBase(null),
-        ...withOptions<LineChartOptions>(),
+    const props = withDefaults(defineProps<LumeSparklineChartProps>(), {
+        labels: undefined,
+        color: Colors.Skyblue,
+        title: null,
+        chartTitle: null,
+        chartDescription: null,
+        options: () => ({}),
     });
 
     // https://github.com/vuejs/core/issues/4294#issuecomment-1480392140
