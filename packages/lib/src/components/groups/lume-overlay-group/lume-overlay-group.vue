@@ -14,23 +14,25 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, type PropType, toRefs } from 'vue';
+    import { computed, toRefs } from 'vue';
 
     import LumeBar from '@/components/core/lume-bar';
 
-    import { withGroupProps } from '@/composables/group-props';
-
     import { getEmptyArrayFromData, getScaleStep, isBandScale } from '@/utils/helpers';
     import { ORIENTATIONS } from '@/utils/constants';
-    import type { Orientation } from '@/types/utils';
     import { type ScaleBand } from 'd3';
+    import type { LumeOverlayGroupProps } from './lume-overlay-group.types';
 
-    const props = defineProps({
-        ...withGroupProps(),
-        orientation: {
-            type: String as PropType<Orientation>,
-            default: ORIENTATIONS.VERTICAL,
-        },
+    const props = withDefaults(defineProps<LumeOverlayGroupProps>(), {
+        labels: () => [],
+        options: () => ({}),
+        orientation: ORIENTATIONS.VERTICAL,
+        xScale: null,
+        yScale: null,
+        hoveredIndex: -1,
+        containerSize: () => ({ width: 0, height: 0 }),
+        transition: true,
+        classList: () => [],
     });
 
     const emit = defineEmits<{

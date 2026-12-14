@@ -19,17 +19,12 @@
 </template>
 
 <script lang="ts" setup>
-    import { computed, type PropType, ref } from 'vue';
+    import { computed, ref } from 'vue';
 
-    import type { AlluvialNodeHeaderAlignment } from '@/types/alluvial';
+    import type { LumeAlluvialNodeHeaderProps } from './lume-alluvial-node-header.types';
 
-    const props = defineProps({
-        align: {
-            type: String as PropType<AlluvialNodeHeaderAlignment>,
-            default: 'center',
-        },
-        x: { type: Number, required: true },
-        y: { type: Number, required: true },
+    const props = withDefaults(defineProps<LumeAlluvialNodeHeaderProps>(), {
+        align: 'center',
     });
 
     const textRef = ref<SVGGraphicsElement>(null);

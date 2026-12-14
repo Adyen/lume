@@ -165,14 +165,13 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, inject, type PropType, ref, toRefs, watch } from 'vue';
+    import { computed, inject, ref, toRefs, watch } from 'vue';
 
     import LumeAlluvialNodeLabel from './components/lume-alluvial-node-label';
     import LumeAlluvialNodeValue from './components/lume-alluvial-node-value';
     import LumeAlluvialNodeHeader from './components/lume-alluvial-node-header';
 
     import { useFormat } from '@/composables/format';
-    import { withGroupProps } from '@/composables/group-props';
 
     import { useAlluvialExtents } from './composables/alluvial-extents';
     import { useAlluvialGraph } from './composables/alluvial-graph';
@@ -197,17 +196,23 @@
         isNodeLabelBeforeNode,
     } from './helpers';
 
-    import type { AlluvialDiagramOptions } from '@/types/options';
-    import type { AlluvialNode, AlluvialNodeHeaderAlignment, LinkPath, NodeBlock, SankeyLink } from '@/types/alluvial';
+    import type { AlluvialNodeHeaderAlignment, LinkPath, NodeBlock, SankeyLink } from '@/types/alluvial';
     import type { AlluvialLinkEventPayload, AlluvialNodeEventPayload } from '@/types/events';
     import type { Color } from '@/types/utils';
+    import { ORIENTATIONS } from '@/utils/constants';
+    import type { LumeAlluvialGroupProps } from './lume-alluvial-group.types';
 
-    const props = defineProps({
-        ...withGroupProps<AlluvialDiagramOptions, AlluvialNode>(),
-        hoveredElementId: {
-            type: [Number, String] as PropType<number | string>,
-            default: null,
-        },
+    const props = withDefaults(defineProps<LumeAlluvialGroupProps>(), {
+        labels: () => [],
+        options: () => ({}),
+        orientation: ORIENTATIONS.VERTICAL,
+        xScale: null,
+        yScale: null,
+        hoveredIndex: -1,
+        containerSize: () => ({ width: 0, height: 0 }),
+        transition: true,
+        classList: () => [],
+        hoveredElementId: null,
     });
 
     const emit = defineEmits<{

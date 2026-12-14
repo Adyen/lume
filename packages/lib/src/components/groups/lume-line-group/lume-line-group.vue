@@ -53,22 +53,23 @@
     import { getXByIndex } from '@/composables/scales';
     import { useLineNullValues } from '@/composables/line-null-values';
     import { getLinePathDefinition } from '@/composables/line-values';
-    import { withGroupProps } from '@/composables/group-props';
     import { type AnchorAttributes, useTooltipAnchors } from '@/composables/tooltip';
 
     import { getDomainLength, getHighestValue, isBandScale } from '@/utils/helpers';
-    import type { LineChartOptions } from '@/types/options';
+    import { ORIENTATIONS } from '@/utils/constants';
+    import type { LumeLineGroupProps } from './lume-line-group.types';
 
-    const props = defineProps({
-        ...withGroupProps<LineChartOptions>(),
-        withPoints: {
-            type: [Boolean, String],
-            default: true,
-        },
-        transition: {
-            type: Boolean,
-            default: true,
-        },
+    const props = withDefaults(defineProps<LumeLineGroupProps>(), {
+        labels: () => [],
+        options: () => ({}),
+        orientation: ORIENTATIONS.VERTICAL,
+        xScale: null,
+        yScale: null,
+        hoveredIndex: -1,
+        containerSize: () => ({ width: 0, height: 0 }),
+        transition: true,
+        classList: () => [],
+        withPoints: true,
     });
 
     const emit = defineEmits<{

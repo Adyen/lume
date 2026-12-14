@@ -9,8 +9,10 @@
 </template>
 
 <script lang="ts" setup>
-    defineProps({
-        bottom: { type: Boolean, default: true },
+    import type { LumeAlluvialNodeValueProps } from './lume-alluvial-node-value.types';
+
+    withDefaults(defineProps<LumeAlluvialNodeValueProps>(), {
+        bottom: true,
     });
 </script>
 

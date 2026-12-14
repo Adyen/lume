@@ -32,31 +32,31 @@
 </script>
 
 <script setup lang="ts">
-    import { computed, inject, type PropType, toRefs } from 'vue';
+    import { computed, inject, toRefs } from 'vue';
 
     import LumeBar from '@/components/core/lume-bar';
 
     import { useEvents } from '@/composables/events';
-    import { withGroupProps } from '@/composables/group-props';
-    import { getBarChartType, useBarMixin, useBarScales, withBarProps } from './composables/bar-mixin';
+    import { getBarChartType, useBarMixin, useBarScales } from './composables/bar-mixin';
 
     import { useSingleBarMixin } from './composables/single-mixin';
     import { useGroupedBarMixin } from './composables/grouped-mixin';
     import { useStackedBarMixin } from './composables/stacked-mixin';
 
     import { ORIENTATIONS } from '@/utils/constants';
+    import type { LumeBarGroupProps } from './lume-bar-group.types';
 
-    const props = defineProps({
-        ...withGroupProps(),
-        classList: {
-            type: [String, Array] as PropType<string | Array<string>>,
-            default: () => [],
-        },
-        ...withBarProps(true),
-        transition: {
-            type: Boolean,
-            default: true,
-        },
+    const props = withDefaults(defineProps<LumeBarGroupProps>(), {
+        labels: () => [],
+        options: () => ({}),
+        orientation: ORIENTATIONS.VERTICAL,
+        xScale: null,
+        yScale: null,
+        hoveredIndex: -1,
+        containerSize: () => ({ width: 0, height: 0 }),
+        transition: true,
+        classList: () => [],
+        type: null,
     });
 
     const emit = defineEmits<{

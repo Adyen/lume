@@ -26,11 +26,12 @@
 <script lang="ts" setup>
     import { nextTick, ref, watch } from 'vue';
     import { NODE_LABEL_SAFETY_MARGIN } from '../../constants';
+    import type { LumeAlluvialNodeLabelProps } from './lume-alluvial-node-label.types';
 
-    const props = defineProps({
-        bottom: { type: Boolean, default: false },
-        left: { type: Boolean, default: false },
-        maxWidth: { type: Number, default: 0 },
+    const props = withDefaults(defineProps<LumeAlluvialNodeLabelProps>(), {
+        bottom: false,
+        left: false,
+        maxWidth: 0,
     });
 
     const emit = defineEmits<{
