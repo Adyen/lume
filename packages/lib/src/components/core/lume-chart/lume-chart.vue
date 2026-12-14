@@ -2,6 +2,9 @@
     <lume-chart-container
         :id="`lume-chart_${chartID}`"
         ref="chartContainer"
+        :chart-id="chartID"
+        :chart-title="resolvedChartTitle"
+        :chart-description="chartDescription"
         :margins="computedMargins"
         :container-size="containerSize"
         :no-min-size="allOptions.noMinSize"
@@ -329,6 +332,11 @@
 
     const yAxisTitle = computed(() => {
         return allOptions.value.yAxisOptions?.title;
+    });
+
+    const resolvedChartTitle = computed(() => {
+        const valueAxisTitle = orientation.value === ORIENTATIONS.HORIZONTAL ? xAxisTitle.value : yAxisTitle.value;
+        return props.chartTitle?.trim() || props.title?.trim() || valueAxisTitle?.trim() || null;
     });
 
     const showXAxisTitle = computed(() => {

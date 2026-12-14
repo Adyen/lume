@@ -52,6 +52,14 @@ export const withBase = (dataValidator: DataValidator = null) => ({
         type: String,
         default: null,
     },
+    chartTitle: {
+        type: String,
+        default: null,
+    },
+    chartDescription: {
+        type: String,
+        default: null,
+    },
 });
 
 export function useBase(

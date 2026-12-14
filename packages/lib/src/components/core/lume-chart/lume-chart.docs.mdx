@@ -85,15 +85,17 @@ No props.
 
 ## Properties
 
-| Name          | Type                                            | Default      | Description                                                               |
-| ------------- | ----------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
-| `data`        | `Data`                                          | Required     | The data to plot.                                                         |
-| `labels`      | `Array<string \| number>`                       | `undefined`  | The group of labels to plot the data to.                                  |
-| `xScale`      | `ScaleGenerator \| ScaleBand<string \| number>` | `undefined`  | A d3 scale or a scale generator function to override the default X scale. |
-| `yScale`      | `ScaleGenerator \| ScaleLinear<number, number>` | `undefined`  | A d3 scale or a scale generator function to override the default Y scale. |
-| `options`     | `Options`                                       | `undefined`  | A set of chart options.                                                   |
-| `orientation` | `'vertical' \| 'horizontal'`                    | `'vertical'` | The chart's orientation.                                                  |
-| `title`       | `String`                                        | `undefined`  | The chart title.                                                          |
+| Name               | Type                                            | Default      | Description                                                                                                      |
+| ------------------ | ----------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `data`             | `Data`                                          | Required     | The data to plot.                                                                                                |
+| `labels`           | `Array<string \| number>`                       | `undefined`  | The group of labels to plot the data to.                                                                         |
+| `xScale`           | `ScaleGenerator \| ScaleBand<string \| number>` | `undefined`  | A d3 scale or a scale generator function to override the default X scale.                                        |
+| `yScale`           | `ScaleGenerator \| ScaleLinear<number, number>` | `undefined`  | A d3 scale or a scale generator function to override the default Y scale.                                        |
+| `options`          | `Options`                                       | `undefined`  | A set of chart options.                                                                                          |
+| `orientation`      | `'vertical' \| 'horizontal'`                    | `'vertical'` | The chart's orientation.                                                                                         |
+| `title`            | `String`                                        | `undefined`  | The visible chart title.                                                                                         |
+| `chartTitle`       | `String`                                        | `undefined`  | Accessible SVG `<title>` name (falls back to `title`, then the value-axis title; logs a dev warning if omitted). |
+| `chartDescription` | `String`                                        | `undefined`  | Accessible SVG `<desc>` summary linked via `aria-describedby`.                                                   |
 
 ## Options
 
