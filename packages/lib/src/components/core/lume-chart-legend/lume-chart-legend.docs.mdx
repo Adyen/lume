@@ -17,10 +17,11 @@ Displays a legend corresponding to the datasets plotted in a chart.
 
 ## Properties
 
-| Name        | Type                       | Default          | Description                                                                                                                  |
-| ----------- | -------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `data`      | `Data<DatasetValueObject>` | Required         | An array of records, each containing a `color` (`'skyblue'`, `'royalblue'`, `'violet'`, `'darkteal'`, `'gold'`) and `label`. |
-| `ariaLabel` | `string`                   | `'Chart legend'` | Accessible label announced for the legend list.                                                                              |
+| Name          | Type                       | Default          | Description                                                                                                                  |
+| ------------- | -------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `data`        | `Data<DatasetValueObject>` | Required         | An array of records, each containing a `color` (`'skyblue'`, `'royalblue'`, `'violet'`, `'darkteal'`, `'gold'`) and `label`. |
+| `ariaLabel`   | `string`                   | `'Chart legend'` | Accessible label announced for the legend list.                                                                              |
+| `interactive` | `boolean`                  | Auto-detected    | Renders legend items as native `<button>` elements. Automatically enabled when a `click` listener is attached.               |
 
 ## Events
 

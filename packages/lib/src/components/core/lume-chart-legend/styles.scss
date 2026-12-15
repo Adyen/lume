@@ -30,11 +30,7 @@ $legend-scroll-shadow-size: $lume-spacing-16 !default;
 
     &__item {
         align-items: center;
-        appearance: none;
-        background: transparent;
-        border: 0;
         color: $lume-color-neutral-100;
-        cursor: pointer;
         display: flex;
         flex-shrink: 0;
         gap: 0.5rem;
@@ -42,10 +38,17 @@ $legend-scroll-shadow-size: $lume-spacing-16 !default;
         padding: $lume-spacing-4 $lume-spacing-8;
         white-space: nowrap;
 
-        &:focus-visible {
-            border-radius: $lume-spacing-4;
-            outline: 2px solid $lume-color-royalblue-50;
-            outline-offset: -2px;
+        &--interactive {
+            appearance: none;
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+
+            &:focus-visible {
+                border-radius: $lume-spacing-4;
+                outline: 2px solid $lume-color-royalblue-50;
+                outline-offset: -2px;
+            }
         }
     }
 

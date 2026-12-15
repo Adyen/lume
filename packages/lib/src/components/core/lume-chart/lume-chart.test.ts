@@ -101,16 +101,38 @@ describe('LumeChart', () => {
     });
 
     test('should emit legend-click when user clicks a legend item', async () => {
-        const { container, emitted } = renderChart(LumeChart, {
+        const { container, emitted, queryAllByRole } = renderChart(LumeChart, {
             slots: {
                 groups: 'Mock groups',
             },
             props: defaultProps,
         });
 
+        expect(queryAllByRole('button')).toHaveLength(0);
+
         await fireEvent.click(container.querySelector('[data-j-chart-legend__symbol-wrapper]'));
 
         expect(emitted()['legend-click']).toBeTruthy();
+    });
+
+    test('should render legend items as buttons when a legend-click listener is attached', async () => {
+        const onLegendClick = vi.fn();
+        const Wrapper = {
+            components: { LumeChart },
+            props: ['chartProps', 'onLegendClick'],
+            template:
+                '<lume-chart v-bind="chartProps" @legend-click="onLegendClick"><template #groups>Mock groups</template></lume-chart>',
+        };
+
+        const { getAllByRole } = renderChart(Wrapper, {
+            props: { chartProps: defaultProps, onLegendClick },
+        });
+
+        const buttons = getAllByRole('button');
+        expect(buttons).toHaveLength(defaultProps.data.length);
+
+        await fireEvent.click(buttons[0]);
+        expect(onLegendClick).toHaveBeenCalledTimes(1);
     });
 
     test('should use visible title as the figure accessible name when chartTitle is not provided', () => {
