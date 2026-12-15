@@ -1,22 +1,23 @@
 <template>
-    <div class="lume-chart-legend" data-j-chart-legend @mouseleave="emit('mouseleave')">
-        <div
-            v-for="(dataset, index) in data"
-            :key="`legend-item-${index}`"
-            class="lume-chart-legend__item lume-typography--caption"
-            tabindex="0"
-            data-j-chart-legend__symbol-wrapper
-            @click="emit('click', { index, dataset, event: $event })"
-            @mouseenter="emit('mouseenter', { index, dataset, event: $event })"
-        >
-            <span
-                class="lume-chart-legend__symbol"
-                :class="`lume-background-color--${dataset.color}`"
-                data-j-chart-legend__symbol
-            />
-            {{ dataset.label || index }}
-        </div>
-    </div>
+    <ul class="lume-chart-legend" :aria-label="ariaLabel" data-j-chart-legend @mouseleave="emit('mouseleave')">
+        <li v-for="(dataset, index) in data" :key="`legend-item-${index}`" class="lume-chart-legend__list-item">
+            <button
+                type="button"
+                class="lume-chart-legend__item lume-typography--caption"
+                data-j-chart-legend__symbol-wrapper
+                @click="emit('click', { index, dataset, event: $event })"
+                @mouseenter="emit('mouseenter', { index, dataset, event: $event })"
+            >
+                <span
+                    class="lume-chart-legend__symbol"
+                    :class="`lume-background-color--${dataset.color}`"
+                    aria-hidden="true"
+                    data-j-chart-legend__symbol
+                />
+                {{ dataset.label || index }}
+            </button>
+        </li>
+    </ul>
 </template>
 
 <script setup lang="ts">
@@ -24,7 +25,9 @@
 
     import type { LegendEventPayload } from '@/types/events';
 
-    defineProps<LumeChartLegendProps>();
+    withDefaults(defineProps<LumeChartLegendProps>(), {
+        ariaLabel: 'Chart legend',
+    });
 
     const emit = defineEmits<{
         (e: 'click' | 'mouseenter', p: LegendEventPayload): void;
