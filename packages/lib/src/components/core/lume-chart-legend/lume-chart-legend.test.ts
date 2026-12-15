@@ -10,10 +10,30 @@ describe('LumeChartLegend', () => {
     test('should render a symbol for each dataset when data is provided', () => {
         const numberOfSets = 3;
         const data = generateData(numberOfSets, 7, 1000, false, false, true);
-        const { container } = renderChart(LumeLegend, { props: { data } });
+        const { container, getAllByRole, getByRole } = renderChart(LumeLegend, { props: { data } });
 
-        expect(container.firstElementChild).not.toBeNull();
-        expect(container.querySelectorAll('[data-j-chart-legend__symbol]')).toHaveLength(numberOfSets);
+        const list = getByRole('list', { name: 'Chart legend' });
+        const buttons = getAllByRole('button');
+        const symbols = container.querySelectorAll('[data-j-chart-legend__symbol]');
+
+        expect(list.tagName).toBe('UL');
+        expect(buttons).toHaveLength(numberOfSets);
+        expect(symbols).toHaveLength(numberOfSets);
+        buttons.forEach(button => {
+            expect(button.getAttribute('type')).toBe('button');
+        });
+        symbols.forEach(symbol => {
+            expect(symbol.getAttribute('aria-hidden')).toBe('true');
+        });
+    });
+
+    test('should apply custom aria-label when ariaLabel prop is provided', () => {
+        const data = generateData(2, 7, 1000, false, false, true);
+        const { getByRole } = renderChart(LumeLegend, {
+            props: { data, ariaLabel: 'Revenue legend' },
+        });
+
+        expect(getByRole('list', { name: 'Revenue legend' })).not.toBeNull();
     });
 
     describe('Events API', () => {
