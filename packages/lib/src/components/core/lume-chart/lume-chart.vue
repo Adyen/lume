@@ -41,6 +41,7 @@
                         <lume-chart-legend
                             v-if="allOptions.withLegend !== false && allOptions.legendPosition !== 'bottom'"
                             :data="internalData"
+                            :interactive="hasLegendClickListener"
                             class="lume-chart__legend"
                             data-j-lume-chart__legend
                             @click="emit('legend-click', $event)"
@@ -163,6 +164,7 @@
             <lume-chart-legend
                 v-if="allOptions.withLegend !== false && allOptions.legendPosition == 'bottom'"
                 :data="internalData"
+                :interactive="hasLegendClickListener"
                 class="lume-chart__legend lume-chart__legend--bottom"
                 data-j-lume-chart__legend
                 @click="emit('legend-click', $event)"
@@ -299,7 +301,7 @@
         orientation
     );
 
-    const { listenInternalEvent } = useEvents(emit, chartID);
+    const { listenInternalEvent, hasLegendClickListener } = useEvents(emit, chartID);
 
     const { xScale: baseXScale, yScale: baseYScale } = useBaseScales(
         internalData,

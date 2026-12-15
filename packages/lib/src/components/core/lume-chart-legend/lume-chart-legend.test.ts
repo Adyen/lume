@@ -1,5 +1,7 @@
-import { describe, expect, it, test } from 'vitest';
+import { describe, expect, it, test, vi } from 'vitest';
 import { fireEvent } from '@testing-library/vue';
+
+import { useListeners } from '@/composables/events';
 
 import LumeLegend from './lume-chart-legend.vue';
 
@@ -7,24 +9,74 @@ import { renderChart } from '@test/unit/render-chart';
 import { generateData } from '@test/unit/mock-data';
 
 describe('LumeChartLegend', () => {
-    test('should render a symbol for each dataset when data is provided', () => {
+    test('should render non-interactive list items by default when no click listener is attached', () => {
         const numberOfSets = 3;
         const data = generateData(numberOfSets, 7, 1000, false, false, true);
-        const { container, getAllByRole, getByRole } = renderChart(LumeLegend, { props: { data } });
+        const { container, getAllByRole, getByRole, queryAllByRole } = renderChart(LumeLegend, { props: { data } });
 
         const list = getByRole('list', { name: 'Chart legend' });
-        const buttons = getAllByRole('button');
+        const listItems = getAllByRole('listitem');
         const symbols = container.querySelectorAll('[data-j-chart-legend__symbol]');
+        const wrappers = container.querySelectorAll('[data-j-chart-legend__symbol-wrapper]');
 
         expect(list.tagName).toBe('UL');
-        expect(buttons).toHaveLength(numberOfSets);
+        expect(listItems).toHaveLength(numberOfSets);
+        expect(queryAllByRole('button')).toHaveLength(0);
         expect(symbols).toHaveLength(numberOfSets);
-        buttons.forEach(button => {
-            expect(button.getAttribute('type')).toBe('button');
+        wrappers.forEach(item => {
+            expect(item.tagName).toBe('SPAN');
+            expect(item.getAttribute('type')).toBeNull();
         });
         symbols.forEach(symbol => {
             expect(symbol.getAttribute('aria-hidden')).toBe('true');
         });
+    });
+
+    test('should render native buttons when a click listener is attached', async () => {
+        const numberOfSets = 3;
+        const data = generateData(numberOfSets, 7, 1000, false, false, true);
+        const onClick = vi.fn();
+
+        const Wrapper = {
+            components: { LumeLegend },
+            props: ['data', 'onClick'],
+            template: '<lume-legend :data="data" @click="onClick" />',
+        };
+
+        const { getAllByRole } = renderChart(Wrapper, {
+            props: { data, onClick },
+        });
+
+        const buttons = getAllByRole('button');
+
+        expect(buttons).toHaveLength(numberOfSets);
+        buttons.forEach(button => {
+            expect(button.getAttribute('type')).toBe('button');
+        });
+
+        await fireEvent.click(buttons[1]);
+        expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    test('should render native buttons when a modified click listener is attached', () => {
+        const data = generateData(2, 7, 1000, false, false, true);
+        const onClick = vi.fn();
+
+        const Wrapper = {
+            components: { LumeLegend },
+            props: ['data', 'onClick'],
+            template: '<lume-legend :data="data" @click.once="onClick" />',
+        };
+
+        const { getAllByRole } = renderChart(Wrapper, {
+            props: { data, onClick },
+        });
+
+        expect(getAllByRole('button')).toHaveLength(2);
+    });
+
+    test('should return an empty listener map when useListeners is called outside setup', () => {
+        expect(useListeners()).toEqual({});
     });
 
     test('should apply custom aria-label when ariaLabel prop is provided', () => {
