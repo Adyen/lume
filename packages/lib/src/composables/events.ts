@@ -41,7 +41,7 @@ const CHART_EVENTS = [
 ];
 
 function escapeRegExp(value: string): string {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return value.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
 function toCamelCase(name: string): string {
