@@ -14,14 +14,17 @@ const config: StorybookConfig = {
         '../../lib/src/playground/**/*.stories.@(ts)',
     ],
     viteFinal(viteConfig) {
+        // eslint-disable-next-line unicorn/prefer-module -- Storybook 7 compiles main.ts to CJS where import.meta is empty
+        const currentDir = __dirname;
+
         return {
             ...viteConfig,
             resolve: {
                 ...viteConfig.resolve,
                 alias: {
                     ...viteConfig.resolve?.alias,
-                    '@storybook/blocks': resolve(import.meta.dirname, '../node_modules/@storybook/blocks'),
-                    vue: resolve(import.meta.dirname, '../node_modules/vue/dist/vue.esm.js'),
+                    '@storybook/blocks': resolve(currentDir, '../node_modules/@storybook/blocks'),
+                    vue: resolve(currentDir, '../node_modules/vue/dist/vue.esm.js'),
                 },
             },
         };
