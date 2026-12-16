@@ -301,7 +301,13 @@
 
     const { listenInternalEvent } = useEvents(emit, chartID);
 
-    const { xScale, yScale } = useBaseScales(internalData, computedLabels, containerSize, orientation, allOptions);
+    const { xScale: baseXScale, yScale: baseYScale } = useBaseScales(
+        internalData,
+        computedLabels,
+        containerSize,
+        orientation,
+        allOptions
+    );
 
     const computedMargins = computed(() => ({
         top: calculateMarginTop(allOptions.value.margins),
@@ -312,14 +318,14 @@
 
     const computedXScale = computed<Scale>(() => {
         if (!props.xScale) {
-            return xScale.value;
+            return baseXScale.value;
         }
         return isScale(props.xScale) ? props.xScale : props.xScale?.(internalData.value, labels.value, containerSize);
     });
 
     const computedYScale = computed<Scale>(() => {
         if (!props.yScale) {
-            return yScale.value;
+            return baseYScale.value;
         }
         return isScale(props.yScale) ? props.yScale : props.yScale?.(internalData.value, labels.value, containerSize);
     });
