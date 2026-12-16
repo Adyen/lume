@@ -37,7 +37,7 @@ export type DataValidator = (value: Data) => boolean;
 export const withBase = (dataValidator: DataValidator = null) => ({
     data: {
         type: Array as PropType<Data>,
-        required: true,
+        required: true as const,
         validator: dataValidator || undefined,
     },
     labels: {
