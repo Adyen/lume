@@ -18,10 +18,14 @@
                 'lume-chart-container__svg--transparent': transparentBackground,
             }"
             :height="svgHeight"
+            :tabindex="keyboardNavigable ? 0 : undefined"
             data-j-chart-container__root
             @click="emit('click', $event)"
             @mouseenter="emit('mouseenter', $event)"
             @mouseleave="emit('mouseleave', $event)"
+            @focus="emit('focus', $event)"
+            @blur="emit('blur', $event)"
+            @keydown="emit('keydown', $event)"
         >
             <title v-if="resolvedChartTitle" :id="titleId">{{ resolvedChartTitle }}</title>
             <desc v-if="resolvedChartDescription" :id="descId">{{ resolvedChartDescription }}</desc>
@@ -58,11 +62,14 @@
         chartId: null,
         chartTitle: null,
         chartDescription: null,
+        keyboardNavigable: false,
     });
 
     const emit = defineEmits<{
         (e: 'click', p: MouseEvent): void;
         (e: 'mouseenter' | 'mouseleave', p: MouseEvent): void;
+        (e: 'focus' | 'blur', p: FocusEvent): void;
+        (e: 'keydown', p: KeyboardEvent): void;
         (e: 'resize', value: ContainerSize): void;
     }>();
 

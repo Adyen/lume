@@ -506,4 +506,150 @@ describe('LumeChart', () => {
             expect(noLegendContainer.querySelector('[data-j-lume-chart__legend]')).toBeNull();
         });
     });
+
+    describe('Keyboard navigation', () => {
+        test('should focus the first usable point and navigate with Arrow, Home, End, Escape, and blur', async () => {
+            const { container, emitted } = renderChart(LumeChart, {
+                slots: { groups: 'Mock groups' },
+                props: {
+                    ...defaultProps,
+                    data: [{ values: [10, 20, 30], label: 'Series A' }],
+                    labels: ['Jan', 'Feb', 'Mar'],
+                },
+            });
+
+            const svg = container.querySelector('[data-j-chart-container__root=""]');
+            expect(svg.getAttribute('tabindex')).toBe('0');
+
+            await fireEvent.focus(svg);
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 0, oldIndex: -1 }]);
+
+            await fireEvent.keyDown(svg, { key: 'ArrowRight' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 1, oldIndex: 0 }]);
+
+            await fireEvent.keyDown(svg, { key: 'ArrowDown' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 2, oldIndex: 1 }]);
+
+            // Clamped at the end
+            const countAtEnd = emitted()['hovered-index-changed'].length;
+            await fireEvent.keyDown(svg, { key: 'ArrowRight' });
+            expect(emitted()['hovered-index-changed']).toHaveLength(countAtEnd);
+
+            await fireEvent.keyDown(svg, { key: 'ArrowLeft' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 1, oldIndex: 2 }]);
+
+            await fireEvent.keyDown(svg, { key: 'Home' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 0, oldIndex: 1 }]);
+
+            await fireEvent.keyDown(svg, { key: 'End' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 2, oldIndex: 0 }]);
+
+            // Escape clears active state while staying focused; a second Escape is a no-op;
+            // ArrowRight re-enters from start, Escape again, ArrowLeft re-enters from end
+            await fireEvent.keyDown(svg, { key: 'Escape' });
+            expect(emitted()['update:hoveredIndex'].at(-1)).toEqual([-1]);
+
+            await fireEvent.keyDown(svg, { key: 'Escape' });
+            await fireEvent.keyDown(svg, { key: 'ArrowRight' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 0, oldIndex: -1 }]);
+
+            await fireEvent.keyDown(svg, { key: 'Escape' });
+            await fireEvent.keyDown(svg, { key: 'ArrowLeft' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 2, oldIndex: -1 }]);
+
+            // Re-focusing while already active keeps the current index
+            await fireEvent.focus(svg);
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 2, oldIndex: -1 }]);
+
+            // Unhandled keys like Tab do not alter active index
+            const countBeforeTab = emitted()['hovered-index-changed'].length;
+            await fireEvent.keyDown(svg, { key: 'Tab' });
+            expect(emitted()['hovered-index-changed']).toHaveLength(countBeforeTab);
+
+            // Blur clears active state; a second blur is a no-op
+            await fireEvent.blur(svg);
+            expect(emitted()['update:hoveredIndex'].at(-1)).toEqual([-1]);
+            await fireEvent.blur(svg);
+        });
+
+        test('should skip all-null data indices during keyboard navigation', async () => {
+            const { container, emitted } = renderChart(LumeChart, {
+                slots: { groups: 'Mock groups' },
+                props: {
+                    ...defaultProps,
+                    data: [{ values: [null, 10, null, 30], label: 'Series A' }],
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+                },
+            });
+
+            const svg = container.querySelector('[data-j-chart-container__root=""]');
+
+            await fireEvent.focus(svg);
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 1, oldIndex: -1 }]);
+
+            await fireEvent.keyDown(svg, { key: 'ArrowRight' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 3, oldIndex: 1 }]);
+
+            await fireEvent.keyDown(svg, { key: 'ArrowUp' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 1, oldIndex: 3 }]);
+        });
+
+        test('should keep active index predictable when data shrinks or becomes empty while focused', async () => {
+            const { container, emitted, updateProps } = renderChart(LumeChart, {
+                slots: { groups: 'Mock groups' },
+                props: {
+                    ...defaultProps,
+                    data: [{ values: [10, 20, 30, 40], label: 'Series A' }],
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+                },
+            });
+
+            const svg = container.querySelector('[data-j-chart-container__root=""]');
+            await fireEvent.focus(svg);
+            await fireEvent.keyDown(svg, { key: 'End' });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 3, oldIndex: 0 }]);
+
+            // Replace index 3 with null while keeping closer index 0 and farther index 4 (tests nearest comparator)
+            await updateProps({
+                data: [{ values: [10, 20, null, null, 50], label: 'Series A' }],
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+            });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 4, oldIndex: 3 }]);
+
+            // Shrink data so index 4 no longer exists; snaps to nearest usable index (1)
+            await updateProps({
+                data: [{ values: [10, 20], label: 'Series A' }],
+                labels: ['Jan', 'Feb'],
+            });
+            expect(emitted()['hovered-index-changed'].at(-1)).toEqual([{ newIndex: 1, oldIndex: 4 }]);
+
+            // Empty data clears active index
+            await updateProps({
+                data: [{ values: [], label: 'Series A' }],
+                labels: [],
+            });
+            expect(emitted()['update:hoveredIndex'].at(-1)).toEqual([-1]);
+        });
+
+        test('should omit tabindex and ignore keyboard events when withHover is false or data is empty', async () => {
+            const { container: noHoverContainer, emitted } = renderChart(LumeChart, {
+                slots: { groups: 'Mock groups' },
+                props: { ...defaultProps, options: { withHover: false } },
+            });
+            const noHoverSvg = noHoverContainer.querySelector('[data-j-chart-container__root=""]');
+            expect(noHoverSvg.hasAttribute('tabindex')).toBe(false);
+
+            await fireEvent.focus(noHoverSvg);
+            await fireEvent.keyDown(noHoverSvg, { key: 'ArrowRight' });
+            expect(emitted()['hovered-index-changed']).toBeUndefined();
+
+            const { container: emptyContainer } = renderChart(LumeChart, {
+                slots: { groups: 'Mock groups' },
+                props: { ...defaultProps, data: [{ values: [], label: 'Empty' }], labels: [] },
+            });
+            expect(emptyContainer.querySelector('[data-j-chart-container__root=""]').hasAttribute('tabindex')).toBe(
+                false
+            );
+        });
+    });
 });
