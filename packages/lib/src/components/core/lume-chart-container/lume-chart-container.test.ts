@@ -117,6 +117,31 @@ describe('LumeChartContainer', () => {
             expect(container.querySelector('svg').getAttribute('role')).toBeNull();
             expect(getByRole('button', { name: 'Q1 bar' })).not.toBeNull();
         });
+
+        test('should omit tabindex on the SVG when keyboardNavigable is false', () => {
+            const { container } = renderChart(LumeChartContainer, {
+                props: { margins: defaultMargins, chartTitle: 'Static chart' },
+            });
+
+            expect(container.querySelector('svg').hasAttribute('tabindex')).toBe(false);
+        });
+
+        test('should set tabindex="0" and emit focus, blur, and keydown when keyboardNavigable is true', async () => {
+            const { container, emitted } = renderChart(LumeChartContainer, {
+                props: { margins: defaultMargins, chartTitle: 'Navigable chart', keyboardNavigable: true },
+            });
+
+            const svg = container.querySelector('[data-j-chart-container__root=""]');
+            expect(svg.getAttribute('tabindex')).toBe('0');
+
+            await fireEvent.focus(svg);
+            await fireEvent.keyDown(svg, { key: 'ArrowRight' });
+            await fireEvent.blur(svg);
+
+            expect(emitted().focus).toHaveLength(1);
+            expect(emitted().keydown).toHaveLength(1);
+            expect(emitted().blur).toHaveLength(1);
+        });
     });
 
     describe('Events API', () => {

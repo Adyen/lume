@@ -41,4 +41,9 @@ export interface LumeChartContainerProps {
      * Accessible description announced to screen readers.
      */
     chartDescription?: string | null;
+
+    /**
+     * Whether the chart SVG is focusable for keyboard data navigation.
+     */
+    keyboardNavigable?: boolean;
 }

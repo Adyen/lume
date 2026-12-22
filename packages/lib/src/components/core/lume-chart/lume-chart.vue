@@ -10,11 +10,15 @@
         :no-min-size="allOptions.noMinSize"
         :transparent-background="allOptions.transparentBackground"
         :orientation="orientation"
+        :keyboard-navigable="isKeyboardNavigable"
         data-j-lume-chart
         @resize="handleResize"
         @click="emit('chart-click', $event)"
         @mouseenter="emit('chart-mouseenter', $event)"
         @mouseleave="handleMouseleave"
+        @focus="handleChartFocus"
+        @blur="handleChartBlur"
+        @keydown="handleChartKeydown"
     >
         <template #header>
             <div class="lume-chart__header">
@@ -282,6 +286,7 @@
     const { data, labels, color, options, orientation, chartType } = toRefs(props);
 
     const internalHoveredIndex = ref<number>(-1);
+    const isKeyboardFocused = ref<boolean>(false);
     const tooltipAnchor = ref<Array<SVGCircleElement>>(null);
     const chartContainer = ref<InstanceType<typeof LumeChartContainer>>(null);
     const tooltipAnchorAttributes = ref<Array<AnchorAttributes>>([]);
@@ -367,6 +372,21 @@
         () =>
             data.value.every(dataset => !dataset.values.length) ||
             data.value.every(dataset => dataset.values.every(v => v === null))
+    );
+
+    const navigableIndices = computed<Array<number>>(() => {
+        const maxLength = Math.max(0, ...internalData.value.map(dataset => dataset.values.length));
+        const indices: Array<number> = [];
+        for (let i = 0; i < maxLength; i++) {
+            if (internalData.value.some(dataset => dataset.values[i]?.value != null)) {
+                indices.push(i);
+            }
+        }
+        return indices;
+    });
+
+    const isKeyboardNavigable = computed(
+        () => allOptions.value.withHover !== false && !isEmpty.value && navigableIndices.value.length > 0
     );
 
     const isReady = computed(() => {
@@ -463,11 +483,69 @@
 
     function handleMouseleave() {
         setTimeout(() => {
-            if (shouldHideTooltip.value) {
+            if (shouldHideTooltip.value && !isKeyboardFocused.value) {
                 handleHideTooltip();
             }
             emit('chart-mouseleave');
         }, 0);
+    }
+
+    function handleChartFocus() {
+        if (!isKeyboardNavigable.value) {
+            return;
+        }
+        isKeyboardFocused.value = true;
+        if (internalHoveredIndex.value === -1) {
+            handleInternalHover(navigableIndices.value[0]);
+        }
+    }
+
+    function handleChartBlur() {
+        isKeyboardFocused.value = false;
+        if (internalHoveredIndex.value !== -1 && !isHoveringTooltip.value) {
+            handleHideTooltip();
+        }
+    }
+
+    function handleChartKeydown(event: KeyboardEvent) {
+        if (!isKeyboardNavigable.value) {
+            return;
+        }
+
+        const indices = navigableIndices.value;
+        const currentPos = indices.indexOf(internalHoveredIndex.value);
+        let nextIndex: number | null = null;
+
+        switch (event.key) {
+            case 'ArrowRight':
+            case 'ArrowDown':
+                event.preventDefault();
+                nextIndex = currentPos === -1 ? indices[0] : indices[Math.min(currentPos + 1, indices.length - 1)];
+                break;
+            case 'ArrowLeft':
+            case 'ArrowUp':
+                event.preventDefault();
+                nextIndex = currentPos === -1 ? indices[indices.length - 1] : indices[Math.max(currentPos - 1, 0)];
+                break;
+            case 'Home':
+                event.preventDefault();
+                nextIndex = indices[0];
+                break;
+            case 'End':
+                event.preventDefault();
+                nextIndex = indices[indices.length - 1];
+                break;
+            case 'Escape':
+                if (internalHoveredIndex.value !== -1) {
+                    event.preventDefault();
+                    handleHideTooltip();
+                }
+                return;
+            default:
+                return;
+        }
+
+        handleInternalHover(nextIndex);
     }
 
     function handleResize(size: ContainerSize) {
@@ -493,6 +571,24 @@
     );
 
     watch(isEmpty, value => value && warn(Warnings.Empty), { immediate: true });
+
+    watch(navigableIndices, indices => {
+        if (internalHoveredIndex.value === -1) {
+            return;
+        }
+        if (!indices.length) {
+            handleHideTooltip();
+            return;
+        }
+        if (!indices.includes(internalHoveredIndex.value)) {
+            const nearest = indices.reduce((closest, candidate) =>
+                Math.abs(candidate - internalHoveredIndex.value) < Math.abs(closest - internalHoveredIndex.value)
+                    ? candidate
+                    : closest
+            );
+            handleInternalHover(nearest);
+        }
+    });
 
     watch(() => props.hoveredIndex, handleExternalHover);
 

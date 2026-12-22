@@ -25,5 +25,11 @@ $container-min-height: 224px !default;
         &--transparent {
             background-color: transparent;
         }
+
+        &:focus-visible {
+            border-radius: $lume-spacing-4;
+            outline: 2px solid $lume-color-royalblue-50;
+            outline-offset: 2px;
+        }
     }
 }
